@@ -81,7 +81,7 @@ xset -dpms        2>/dev/null || true
 # Track which day / target we last displayed so we can refresh when the day rolls over.
 LAST_SHOWN=""
 
-FADE_SECONDS=1.2                        # Friday: crossfade length (0 = instant switch, no fade)
+FADE_SECONDS=0.6                        # Friday: crossfade length (0 = instant switch, no fade)
 FADER="/opt/slideshow/fader.py"         # smooth fullscreen crossfader (pygame)
 FRAMES_ROOT="/dev/shm/slideshow-frames" # labeled copies live in RAM, not on the SD card
 VIEWER_PID=""
