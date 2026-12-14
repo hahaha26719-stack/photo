@@ -97,8 +97,20 @@ show() {
         "$@" &
 }
 
+TEST_DATE_FILE="/opt/slideshow/test_date"   # testing only, see test-friday.sh
+
 while true; do
     TODAY=$(date +%F)
+
+    # Test mode: pretend it's the date in TEST_DATE_FILE. Ignored once the
+    # file is older than 60 minutes, so a forgotten test reverts by itself.
+    if [[ -n "$(find "$TEST_DATE_FILE" -mmin -60 2>/dev/null)" ]]; then
+        _t="$(head -c 10 "$TEST_DATE_FILE")"
+        if [[ "$_t" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && date -d "$_t" >/dev/null 2>&1; then
+            TODAY="$_t"
+            echo "[display] TEST MODE: pretending today is $TODAY"
+        fi
+    fi
 
     # Dates whose photos to show today. Friday (%u == 5): Fri, Sat, Sun.
     DATES="$TODAY"
