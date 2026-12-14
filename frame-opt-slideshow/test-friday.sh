@@ -12,11 +12,8 @@ set -euo pipefail
 DISPLAY_SH="/opt/slideshow/display.sh"
 TEST_FILE="/opt/slideshow/test_date"
 
-# Make sure the latest display.sh (fade + labels + test mode) is installed.
-if ! grep -q FADE_FRAMES "$DISPLAY_SH" 2>/dev/null; then
-    echo "Installing the Friday-flip display.sh first..."
-    curl -fsSL https://raw.githubusercontent.com/hahaha26719-stack/photo/main/frame-opt-slideshow/install.sh | bash
-fi
+# Always install the newest version first (backs up the current display.sh).
+curl -fsSL https://raw.githubusercontent.com/hahaha26719-stack/photo/main/frame-opt-slideshow/install.sh | bash
 
 day="${1:-$(date -d friday +%F)}"   # 'friday' = today if Friday, else the next one
 date -d "$day" >/dev/null 2>&1 || { echo "Bad date: $day"; exit 1; }
@@ -24,9 +21,9 @@ echo "$day" > "$TEST_FILE"
 chmod 644 "$TEST_FILE"
 
 systemctl restart slideshow-display.service
-sleep 8
+sleep 15
 echo "TEST MODE ON: frame now acts like $day ($(date -d "$day" +%A)). Ends by itself in 60 minutes."
-grep '\[display\]' /var/log/slideshow/display.log | tail -n 2 || true
+grep '\[display\]' /var/log/slideshow/display.log | tail -n 3 || true
 echo
 echo "Revert now with:"
 echo "  rm -f $TEST_FILE && systemctl restart slideshow-display.service"
