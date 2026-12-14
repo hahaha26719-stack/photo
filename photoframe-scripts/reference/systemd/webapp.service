@@ -1,0 +1,25 @@
+[Unit]
+Description=Photo frame web control panel (gunicorn)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/webapp
+EnvironmentFile=/home/pi/webapp/webapp.env
+# Bind to localhost only — Tailscale Funnel is the only thing that should
+# reach this directly; the public internet reaches Funnel, never gunicorn.
+ExecStart=/home/pi/webapp/venv/bin/gunicorn \
+    --workers 2 \
+    --bind 127.0.0.1:5000 \
+    --timeout 60 \
+    app:app
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/var/log/webapp.log
+StandardError=append:/var/log/webapp.log
+
+[Install]
+WantedBy=multi-user.target

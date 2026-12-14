@@ -1,0 +1,24 @@
+[Unit]
+Description=Fullscreen feh photo slideshow
+# Wait for the graphical stack (Xorg via xinit/lightdm/startx) to be up
+# so feh doesn't race the display server on boot.
+After=graphical.target network-online.target
+Wants=network-online.target
+Requisite=graphical.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+# feh needs a display to attach to
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/home/pi/.Xauthority
+ExecStartPre=/bin/sh -c 'mkdir -p /home/pi/photos'
+ExecStart=/home/pi/slideshow.sh
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/var/log/slideshow.log
+StandardError=append:/var/log/slideshow.log
+
+[Install]
+WantedBy=graphical.target

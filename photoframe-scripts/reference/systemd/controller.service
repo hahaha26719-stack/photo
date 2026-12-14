@@ -1,0 +1,17 @@
+[Unit]
+Description=Photo frame controller (next/skip FIFO)
+After=slideshow.service
+Requires=slideshow.service
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+ExecStart=/home/pi/controller.sh
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:/var/log/slideshow.log
+StandardError=append:/var/log/slideshow.log
+
+[Install]
+WantedBy=graphical.target
