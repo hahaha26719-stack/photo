@@ -3,7 +3,7 @@
 #   - If TODAY is a scheduled skip date  -> show a BLACK screen.
 #   - If TODAY is a Friday               -> flip Friday's, Saturday's and
 #                                           Sunday's photos every 3 seconds,
-#                                           with a smooth crossfade (fader.py).
+#                                           with a pop-out / slide / pop-in transition (fader.py).
 #   - Otherwise                          -> show the photo named for today's date.
 # A small label at the bottom shows the day (Saturday = "Shabbos"); on Friday,
 # Shabbos's and Sunday's photos say "Friday · Picture for Shabbos, December 19".
@@ -81,8 +81,8 @@ xset -dpms        2>/dev/null || true
 # Track which day / target we last displayed so we can refresh when the day rolls over.
 LAST_SHOWN=""
 
-FADE_SECONDS=0.6                        # Friday: crossfade length (0 = instant switch, no fade)
-FADER="/opt/slideshow/fader.py"         # smooth fullscreen crossfader (pygame)
+TRANSITION_SECONDS=1.4                  # Friday: pop-out, slide, pop-in length (0 = instant switch)
+FADER="/opt/slideshow/fader.py"         # fullscreen Friday viewer with the transition (pygame)
 FRAMES_ROOT="/dev/shm/slideshow-frames" # labeled copies live in RAM, not on the SD card
 VIEWER_PID=""
 
@@ -175,12 +175,24 @@ stop_viewers_except() {
 }
 
 # start_viewer CMD... -> start the new viewer first, then remove the old one,
-# so the screen never flashes black between pictures. Returns 1 if the new
-# viewer died during start-up (the old one is then left on screen).
+# so the screen never flashes black between pictures. The Friday viewer
+# needs a few seconds to prepare; it creates $READY_FILE once it's drawing.
+# Returns 1 if the new viewer died during start-up (old one stays on screen).
+READY_FILE="$FRAMES_ROOT/.viewer-ready"
 start_viewer() {
-    "$@" &
+    mkdir -p "$FRAMES_ROOT"
+    rm -f "$READY_FILE"
+    FADER_READY_FILE="$READY_FILE" "$@" &
     local new=$!
-    sleep 3
+    if [[ "$*" == *"$FADER"* ]]; then
+        local w=0
+        while [[ ! -e "$READY_FILE" ]] && kill -0 "$new" 2>/dev/null && (( w < 90 )); do
+            sleep 0.5; w=$((w + 1))
+        done
+        sleep 0.5
+    else
+        sleep 3
+    fi
     if ! kill -0 "$new" 2>/dev/null; then
         echo "[display] viewer exited early: $1"
         return 1
@@ -194,7 +206,7 @@ feh_cmd() {
 }
 
 # show TODAY FILE...  — one file: show it with its label. Several files
-# (Friday): hold each FLIP_SECONDS, smooth crossfade between them, loop.
+# (Friday): hold each FLIP_SECONDS, animated transition between them, loop.
 show() {
     local today="$1"; shift
     echo "[display] Showing: $*"
@@ -208,10 +220,10 @@ show() {
 
     if (( ${#pics[@]} == 1 )); then
         start_viewer feh_cmd "${pics[0]}"
-    elif fader_ok && start_viewer /usr/bin/python3 "$FADER" "$FLIP_SECONDS" "$FADE_SECONDS" "${pics[@]}"; then
+    elif fader_ok && start_viewer /usr/bin/python3 "$FADER" "$FLIP_SECONDS" "$TRANSITION_SECONDS" "${pics[@]}"; then
         :
     else
-        echo "[display] smooth fader unavailable; plain flip"
+        echo "[display] Friday viewer unavailable; plain flip"
         start_viewer feh_cmd --slideshow-delay "$FLIP_SECONDS" "${pics[@]}"
     fi
 
