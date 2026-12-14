@@ -31,28 +31,45 @@ day="${1:-}"; src="${2:-}"
     || { echo "First argument must be a date like 2026-12-15."; exit 1; }
 [[ -n "$src" ]] || { echo "Second argument must be a video link or file."; exit 1; }
 
-if ! command -v mpv >/dev/null; then
-    echo "Installing mpv (one time; waits if another install is running)..."
-    APT="apt-get -o DPkg::Lock::Timeout=900"
-    DEBIAN_FRONTEND=noninteractive $APT install -y --no-install-recommends mpv >/dev/null 2>&1 \
+APT="apt-get -o DPkg::Lock::Timeout=900"
+need=""
+command -v mpv >/dev/null || need="$need mpv"
+command -v ffmpeg >/dev/null || need="$need ffmpeg"
+if [[ -n "$need" ]]; then
+    echo "Installing$need (one time; waits if another install is running)..."
+    DEBIAN_FRONTEND=noninteractive $APT install -y --no-install-recommends $need >/dev/null 2>&1 \
         || { $APT update -qq >/dev/null 2>&1 || true
-             DEBIAN_FRONTEND=noninteractive $APT install -y --no-install-recommends mpv; }
+             DEBIAN_FRONTEND=noninteractive $APT install -y --no-install-recommends $need; }
 fi
 
-rm -f "$VID_DIR/$day".*          # one video per date
-out="$VID_DIR/$day.mp4"
+tmp="$(mktemp -d /opt/slideshow/.video-XXXX)"
+trap 'rm -rf "$tmp"' EXIT
 if [[ -f "$src" ]]; then
-    ext="${src##*.}"; out="$VID_DIR/$day.${ext,,}"
-    cp "$src" "$out"
+    cp "$src" "$tmp/in"
 else
     echo "Downloading..."
-    curl -fL --retry 3 -o "$out.part" "$src"
-    size=$(stat -c %s "$out.part")
+    curl -fL --retry 3 -o "$tmp/in" "$src"
+    size=$(stat -c %s "$tmp/in")
     if (( size < 500000 )); then
         echo "Download is only $size bytes, so it's probably an error page. The link may have expired."
-        rm -f "$out.part"; exit 1
+        exit 1
     fi
-    mv "$out.part" "$out"
+fi
+
+# The board can't decode full-HD smoothly, so convert anything taller than
+# 720p once, with settings that are cheap to decode (-tune fastdecode).
+height="$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$tmp/in" 2>/dev/null | head -n1)"
+out="$VID_DIR/$day.mp4"
+if [[ "${height:-0}" -gt 720 ]]; then
+    echo "Converting ${height}p -> 720p so it plays smoothly (takes a few minutes, once)..."
+    nice -n 10 ffmpeg -nostdin -hide_banner -loglevel error -stats -i "$tmp/in" \
+        -vf scale=-2:720 -c:v libx264 -preset veryfast -tune fastdecode -crf 23 \
+        -c:a aac -b:a 128k -movflags +faststart "$tmp/out.mp4"
+    rm -f "$VID_DIR/$day".*          # one video per date
+    mv "$tmp/out.mp4" "$out"
+else
+    rm -f "$VID_DIR/$day".*
+    mv "$tmp/in" "$out"
 fi
 chown "$owner" "$out"
 echo "Scheduled: $out ($(du -h "$out" | cut -f1)) for $day ($(date -d "$day" +%A))."
