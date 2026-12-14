@@ -201,8 +201,10 @@ start_viewer() {
     VIEWER_PID=$new
 }
 
+# exec: the background job's PID must be feh itself, or start_viewer's
+# cleanup would see the new feh as "old" and kill it.
 feh_cmd() {
-    feh --fullscreen --no-menus --hide-pointer --zoom fill --borderless "$@"
+    exec feh --fullscreen --no-menus --hide-pointer --zoom fill --borderless "$@"
 }
 
 # show TODAY FILE...  — one file: show it with its label. Several files
