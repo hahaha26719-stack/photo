@@ -12,8 +12,8 @@ set -euo pipefail
 DISPLAY_SH="/opt/slideshow/display.sh"
 TEST_FILE="/opt/slideshow/test_date"
 
-# Make sure the Friday-flip display.sh (with test-mode support) is installed.
-if ! grep -q TEST_DATE_FILE "$DISPLAY_SH" 2>/dev/null; then
+# Make sure the latest display.sh (fade + labels + test mode) is installed.
+if ! grep -q FADE_FRAMES "$DISPLAY_SH" 2>/dev/null; then
     echo "Installing the Friday-flip display.sh first..."
     curl -fsSL https://raw.githubusercontent.com/hahaha26719-stack/photo/main/frame-opt-slideshow/install.sh | bash
 fi

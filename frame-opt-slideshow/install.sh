@@ -20,6 +20,18 @@ trap 'rm -f "$tmp"' EXIT
 curl -fsSL "$URL" -o "$tmp"
 bash -n "$tmp" || { echo "Downloaded display.sh has a syntax error; nothing changed."; exit 1; }
 
+# xwininfo keeps the Friday crossfade in sync. Without it Fridays still flip,
+# just without the fade.
+if ! command -v xwininfo >/dev/null; then
+    echo "Installing xwininfo (for the Friday crossfade)..."
+    if command -v apt-get >/dev/null; then apt-get install -y x11-utils >/dev/null
+    elif command -v pacman >/dev/null; then pacman -S --noconfirm xorg-xwininfo >/dev/null
+    elif command -v dnf >/dev/null; then dnf install -y xwininfo >/dev/null
+    elif command -v apk >/dev/null; then apk add xwininfo >/dev/null
+    fi || true
+    command -v xwininfo >/dev/null || echo "NOTE: couldn't install xwininfo; Fridays will flip without the fade."
+fi
+
 backup="$DST.bak-$(date +%Y%m%d-%H%M%S)"
 cp -p "$DST" "$backup"
 echo "Backed up old display.sh to $backup"
@@ -31,4 +43,4 @@ systemctl restart "$SERVICE"
 sleep 3
 systemctl is-active --quiet "$SERVICE" && echo "Installed. $SERVICE restarted and running." \
     || { echo "WARNING: $SERVICE is not running. Restore with: cp $backup $DST && systemctl restart $SERVICE"; exit 1; }
-echo "Fridays now flip Fri/Sat/Sun photos every 10 seconds; other days unchanged."
+echo "Fridays now flip Fri/Sat/Sun every 5 seconds with a fade; a day label shows at the top."
