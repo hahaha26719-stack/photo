@@ -21,9 +21,11 @@ USER_NAME="$(sed -n 's/^User=//p' /etc/systemd/system/slideshow-display.service 
 USER_NAME="${USER_NAME:-root}"
 
 if ! command -v mpv >/dev/null; then
-    echo "Installing mpv (one time)..."
-    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends mpv >/dev/null 2>&1 \
-        || { apt-get update -qq >/dev/null 2>&1; DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends mpv >/dev/null; }
+    echo "Installing mpv (one time; waits if another install is running)..."
+    APT="apt-get -o DPkg::Lock::Timeout=900"
+    DEBIAN_FRONTEND=noninteractive $APT install -y --no-install-recommends mpv >/dev/null 2>&1 \
+        || { $APT update -qq >/dev/null 2>&1 || true
+             DEBIAN_FRONTEND=noninteractive $APT install -y --no-install-recommends mpv; }
 fi
 
 mkdir -p "$MUSIC_DIR"
