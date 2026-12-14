@@ -2,7 +2,7 @@
 # Reads state.json and decides what to show full-screen with feh:
 #   - If TODAY is a scheduled skip date  -> show a BLACK screen.
 #   - If TODAY is a Friday               -> flip Friday's, Saturday's and
-#                                           Sunday's photos every 5 seconds,
+#                                           Sunday's photos every 3 seconds,
 #                                           with a crossfade between them.
 #   - Otherwise                          -> show the photo named for today's date.
 # A small label at the top shows the weekday; on Friday, Saturday's and
@@ -13,7 +13,7 @@ STATE="/opt/slideshow/state.json"
 IMG_DIR="/opt/slideshow/images"
 BLACK_IMG="/opt/slideshow/black.png"
 TEST_IMG="/opt/slideshow/test.png"
-FLIP_SECONDS=5    # Friday: seconds each photo stays up
+FLIP_SECONDS=3    # Friday: seconds each photo stays up
 
 export DISPLAY=:0
 

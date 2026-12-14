@@ -43,4 +43,4 @@ systemctl restart "$SERVICE"
 sleep 3
 systemctl is-active --quiet "$SERVICE" && echo "Installed. $SERVICE restarted and running." \
     || { echo "WARNING: $SERVICE is not running. Restore with: cp $backup $DST && systemctl restart $SERVICE"; exit 1; }
-echo "Fridays now flip Fri/Sat/Sun every 5 seconds with a fade; a day label shows at the top."
+echo "Fridays now flip Fri/Sat/Sun every 3 seconds with a fade; a day label shows at the top."
