@@ -42,6 +42,16 @@ owner="$(stat -c %U "$DST")"; group="$(stat -c %G "$DST")"
 install -m 755 -o "$owner" -g "$group" "$tmpd/display.sh" "$DST"
 install -m 644 -o "$owner" -g "$group" "$tmpd/fader.py"   "$DIR/fader.py"
 
+# Let display.sh pause the background music on video days.
+MUSIC_SVC=/etc/systemd/system/slideshow-music.service
+if [[ -f "$MUSIC_SVC" ]] && ! grep -q input-ipc-server "$MUSIC_SVC"; then
+    sed -i 's#--no-video #--no-video --input-ipc-server=/tmp/slideshow-music.sock #' "$MUSIC_SVC"
+    systemctl daemon-reload
+    systemctl restart slideshow-music.service || true
+    echo "Music service can now be paused on video days."
+fi
+mkdir -p "$DIR/videos" && chown "$owner:$group" "$DIR/videos"
+
 systemctl restart "$SERVICE"
 sleep 3
 systemctl is-active --quiet "$SERVICE" && echo "Installed. $SERVICE restarted and running." \

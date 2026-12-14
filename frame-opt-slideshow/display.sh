@@ -5,6 +5,8 @@
 #                                           Sunday's photos every 3 seconds,
 #                                           with a pop-out / slide / pop-in transition (fader.py).
 #   - Otherwise                          -> show the photo named for today's date.
+#   - Video day (videos/YYYY-MM-DD.mp4)  -> video, then the picture for as long
+#                                           as the video, repeating; no music.
 # A small label at the bottom shows the day (Saturday = "Shabbos"); on Friday,
 # Shabbos's and Sunday's photos say "Friday · Picture for Shabbos, December 19".
 # Runs as the desktop user under X.
@@ -247,6 +249,48 @@ show() {
     done
 }
 
+VID_DIR="/opt/slideshow/videos"            # scheduled videos: YYYY-MM-DD.mp4
+MUSIC_SOCK="/tmp/slideshow-music.sock"     # background music player's control socket
+NEXT_VIDEO_AT=0
+
+# find_video DATE -> path of the video scheduled for DATE, if any
+find_video() {
+    local ext
+    for ext in mp4 mkv mov webm m4v MP4 MOV; do
+        [[ -f "$VID_DIR/$1.$ext" ]] && { echo "$VID_DIR/$1.$ext"; return 0; }
+    done
+    return 1
+}
+
+# music_pause yes|no -> pause/resume the background music (slideshow-music.service)
+music_pause() {
+    [[ -S "$MUSIC_SOCK" ]] || return 0
+    python3 -c "
+import json, socket, sys
+c = socket.socket(socket.AF_UNIX); c.settimeout(2); c.connect(sys.argv[1])
+c.sendall((json.dumps({'command': ['set_property', 'pause', sys.argv[2] == 'yes']}) + '\n').encode())
+" "$MUSIC_SOCK" "$1" >/dev/null 2>&1 || true
+}
+
+# play_video FILE -> plays it full screen on top of the picture (blocking).
+# Sets VIDEO_SECONDS to how long it ran. The picture viewer is paused
+# meanwhile so it doesn't take CPU from the video.
+play_video() {
+    local t0 rc
+    t0=$(date +%s)
+    echo "[display] Playing video: $1"
+    [[ -n "$VIEWER_PID" ]] && kill -STOP "$VIEWER_PID" 2>/dev/null
+    mpv --fs --no-border --geometry=0:0 --ontop --no-terminal --really-quiet \
+        --no-osc --no-input-default-bindings --cursor-autohide=always \
+        --hwdec=auto-safe --vd-lavc-threads=4 --vd-lavc-skiploopfilter=all \
+        --framedrop=vo "$1"
+    rc=$?
+    [[ -n "$VIEWER_PID" ]] && kill -CONT "$VIEWER_PID" 2>/dev/null
+    VIDEO_SECONDS=$(( $(date +%s) - t0 ))
+    echo "[display] Video ended after ${VIDEO_SECONDS}s (exit $rc)"
+    return $rc
+}
+
 TEST_DATE_FILE="/opt/slideshow/test_date"   # testing only, see test-friday.sh
 
 while true; do
@@ -347,6 +391,33 @@ if not found:
         show "$TODAY" "${TARGETS[@]}"
         LAST_SHOWN="$KEY"
     fi
+
+    # Video day (a video named for today is in $VID_DIR): no music all day;
+    # play the video, then show the picture for as long as the video ran,
+    # then the video again, and so on.
+    VIDEO=""
+    [[ "$IS_SKIPPED" != "yes" ]] && VIDEO="$(find_video "$TODAY")"
+    if [[ -n "$VIDEO" ]] && command -v mpv >/dev/null; then
+        music_pause yes
+        now=$(date +%s)
+        if (( now >= NEXT_VIDEO_AT )); then
+            if play_video "$VIDEO" && (( VIDEO_SECONDS >= 5 )); then
+                NEXT_VIDEO_AT=$(( $(date +%s) + VIDEO_SECONDS ))
+                echo "[display] Picture for ${VIDEO_SECONDS}s, then the video again"
+            else
+                echo "[display] video didn't play properly; trying again in 5 minutes"
+                NEXT_VIDEO_AT=$(( $(date +%s) + 300 ))
+            fi
+            continue
+        fi
+        left=$(( NEXT_VIDEO_AT - now ))
+        (( left > 60 )) && left=60
+        sleep "$left"
+        continue
+    fi
+    [[ -n "$VIDEO" ]] && echo "[display] video scheduled but mpv isn't installed"
+    NEXT_VIDEO_AT=0
+    music_pause no
 
     # Re-check once a minute so a midnight rollover flips to/from black
     # even if the cron restart hasn't fired yet.

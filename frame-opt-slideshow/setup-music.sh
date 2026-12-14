@@ -55,7 +55,7 @@ After=sound.target network.target
 Type=simple
 User=$USER_NAME
 SupplementaryGroups=audio
-ExecStart=/usr/bin/mpv --no-video --no-terminal --really-quiet --loop-playlist=inf --volume=100 --volume-max=150 $MUSIC_DIR
+ExecStart=/usr/bin/mpv --no-video --no-terminal --really-quiet --input-ipc-server=/tmp/slideshow-music.sock --loop-playlist=inf --volume=100 --volume-max=150 $MUSIC_DIR
 Restart=always
 RestartSec=5
 
