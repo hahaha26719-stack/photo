@@ -17,6 +17,16 @@ FLIP_SECONDS=3    # Friday: seconds each photo stays up
 
 export DISPLAY=:0
 
+# Only one copy may drive the screen. Two copies would each start a viewer and
+# kill the other's, so the picture keeps going on and off. A second copy waits
+# here until the first exits. (Locks the /opt/slideshow folder, which every
+# user can open and whose inode doesn't change when display.sh is updated.)
+exec 9</opt/slideshow
+if ! flock -n 9; then
+    echo "[display] another display.sh is already running; waiting for it to exit"
+    flock 9
+fi
+
 # Make sure the black + test placeholder images exist (created once).
 python3 - <<'PYGEN' 2>/dev/null || true
 try:
