@@ -5,7 +5,22 @@
 set -euo pipefail
 [[ $EUID -eq 0 ]] || { echo "Run as root: sudo bash $0"; exit 1; }
 
-cat > /home/pi/dayshow.sh <<'DAYSHOW_EOF'
+# --- detect the frame's user (not hard-coded to "pi") ---
+FRAME_USER=""
+if [[ -f /etc/systemd/system/slideshow.service ]]; then
+    FRAME_USER="$(sed -n 's/^User=//p' /etc/systemd/system/slideshow.service | head -n1)"
+fi
+[[ -z "$FRAME_USER" && -n "${SUDO_USER:-}" && "$SUDO_USER" != root ]] && FRAME_USER="$SUDO_USER"
+[[ -z "$FRAME_USER" ]] && FRAME_USER="$(awk -F: '$3>=1000 && $3<60000 {print $1; exit}' /etc/passwd)"
+[[ -n "$FRAME_USER" ]] || { echo "Could not determine the frame's user."; exit 1; }
+FRAME_HOME="$(getent passwd "$FRAME_USER" | cut -d: -f6)"
+FRAME_GROUP="$(id -gn "$FRAME_USER")"
+echo "Using user '$FRAME_USER' (home: $FRAME_HOME)"
+
+[[ -f /etc/systemd/system/slideshow.service ]] || {
+    echo "slideshow.service not found. Run the photo-frame setup (1-setup-after-sd-boot.sh) first."; exit 1; }
+
+cat > "$FRAME_HOME/dayshow.sh" <<'DAYSHOW_EOF'
 #!/bin/bash
 #
 # dayshow.sh — picks the photo by calendar date (photos are named YYYY-MM-DD.jpg).
@@ -88,8 +103,9 @@ while true; do
     sleep "$FLIP_SECONDS"
 done
 DAYSHOW_EOF
-chown pi:pi /home/pi/dayshow.sh
-chmod 755 /home/pi/dayshow.sh
+sed -i "s#/home/pi#$FRAME_HOME#g" "$FRAME_HOME/dayshow.sh"
+chown "$FRAME_USER:$FRAME_GROUP" "$FRAME_HOME/dayshow.sh"
+chmod 755 "$FRAME_HOME/dayshow.sh"
 
 cat > /etc/systemd/system/dayshow.service <<'UNIT_EOF'
 [Unit]
@@ -99,18 +115,19 @@ Requires=slideshow.service
 
 [Service]
 Type=simple
-User=pi
-Group=pi
-ExecStart=/home/pi/dayshow.sh
+User=__U__
+Group=__G__
+ExecStart=__H__/dayshow.sh
 Restart=on-failure
 RestartSec=5
 
 [Install]
 WantedBy=graphical.target
 UNIT_EOF
+sed -i "s#__U__#$FRAME_USER#; s#__G__#$FRAME_GROUP#; s#__H__#$FRAME_HOME#" /etc/systemd/system/dayshow.service
 
 # remove the old midnight "next" cron job (dayshow replaces it)
-crontab -u pi -l 2>/dev/null | grep -v '/tmp/frame_ctl' | crontab -u pi - || true
+crontab -u "$FRAME_USER" -l 2>/dev/null | grep -v '/tmp/frame_ctl' | crontab -u "$FRAME_USER" - || true
 
 systemctl daemon-reload
 systemctl enable dayshow.service
