@@ -5,8 +5,8 @@
 #                                           Sunday's photos every 3 seconds,
 #                                           with a smooth crossfade (fader.py).
 #   - Otherwise                          -> show the photo named for today's date.
-# A small label at the top shows the weekday; on Friday, Saturday's and
-# Sunday's photos say "Friday · Picture for Saturday, December 19".
+# A small label at the bottom shows the day (Saturday = "Shabbos"); on Friday,
+# Shabbos's and Sunday's photos say "Friday · Picture for Shabbos, December 19".
 # Runs as the desktop user under X.
 
 STATE="/opt/slideshow/state.json"
@@ -93,23 +93,30 @@ for _py in /usr/bin/python3 /opt/slideshow/venv/bin/python; do
 done
 
 # render TODAY FILE... -> writes a labeled copy of each file into a fresh dir
-# and prints the paths in order. Label at the top: the weekday. On Friday,
-# Saturday's/Sunday's photo says "Friday · Picture for Saturday, December 19".
+# and prints the paths in order. A small label near the bottom (in the empty
+# band under the gold ornament) shows the day, in the slides' navy serif.
+# Saturday is called "Shabbos". On Friday, Shabbos's/Sunday's photo says
+# "Friday · Picture for Shabbos, December 19".
 render() {
     local out="$FRAMES_ROOT/$(date +%s%N)"
     "$PY_PIL" - "$1" "$out" "${@:2}" <<'PYRENDER'
 import sys, os, datetime
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageStat
 
 today = datetime.date.fromisoformat(sys.argv[1])
 out, srcs = sys.argv[2], sys.argv[3:]
 os.makedirs(out, exist_ok=True)
 
+LABEL_Y = 0.912     # label centre, as a fraction of image height
+NAVY = (4, 19, 42)  # same navy as the slide text
+
 def load_font(size):
-    for p in ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-              "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
-              "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
-              "/usr/share/fonts/TTF/DejaVuSans-Bold.ttf"):
+    for p in ("/usr/share/fonts/truetype/liberation2/LiberationSerif-Italic.ttf",
+              "/usr/share/fonts/truetype/liberation/LiberationSerif-Italic.ttf",
+              "/usr/share/fonts/truetype/liberation2/LiberationSerif-Regular.ttf",
+              "/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf",
+              "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf",
+              "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
         try:
             return ImageFont.truetype(p, size)
         except Exception:
@@ -119,37 +126,35 @@ def load_font(size):
     except TypeError:
         return ImageFont.load_default()
 
+def day_name(d):
+    return "Shabbos" if d.weekday() == 5 else d.strftime("%A")
+
 def label_for(src):
     base = os.path.splitext(os.path.basename(src))[0]
     try:
         d = datetime.date.fromisoformat(base)
     except ValueError:
         return None                      # black / test image: no label
-    day = today.strftime("%A")
-    if today.weekday() == 4 and d != today:   # Friday showing Sat/Sun
-        return f"{day}  \u00b7  Picture for {d.strftime('%A, %B')} {d.day}"
-    return day
+    if today.weekday() == 4 and d != today:   # Friday showing Shabbos/Sunday
+        return f"{day_name(today)}  \u00b7  Picture for {day_name(d)}, {d.strftime('%B')} {d.day}"
+    return day_name(today)
 
 for i, src in enumerate(srcs):
     im = Image.open(src).convert("RGB")
     text = label_for(src)
     if text:
         W, H = im.size
-        s = max(20, H // 28)
-        f = load_font(s)
+        f = load_font(max(18, H // 27))
         ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
         d = ImageDraw.Draw(ov)
         b = d.textbbox((0, 0), text, font=f)
         tw, th = b[2] - b[0], b[3] - b[1]
-        px, py = s, s // 2
-        x0 = (W - tw) // 2 - px
-        y0 = max(6, s // 3)
-        box = (x0, y0, x0 + tw + 2 * px, y0 + th + 2 * py)
-        try:
-            d.rounded_rectangle(box, radius=(box[3] - box[1]) // 2, fill=(0, 0, 0, 160))
-        except AttributeError:
-            d.rectangle(box, fill=(0, 0, 0, 160))
-        d.text((x0 + px - b[0], y0 + py - b[1]), text, font=f, fill=(255, 255, 255, 255))
+        x = (W - tw) // 2 - b[0]
+        y = int(H * LABEL_Y) - th // 2 - b[1]
+        # navy on light backgrounds (the slides); cream on dark photos
+        region = im.crop(((W - tw) // 2, y + b[1], (W + tw) // 2, y + b[3])).convert("L")
+        color = NAVY if ImageStat.Stat(region).mean[0] > 110 else (251, 247, 236)
+        d.text((x, y), text, font=f, fill=color + (225,))
         im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
     p = os.path.join(out, f"{i}.jpg")
     im.save(p, quality=92)

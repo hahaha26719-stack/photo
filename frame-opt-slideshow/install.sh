@@ -29,14 +29,19 @@ curl -fsSL "$BASE/display.sh" -o "$tmpd/display.sh"
 curl -fsSL "$BASE/fader.py"   -o "$tmpd/fader.py"
 bash -n "$tmpd/display.sh" || { echo "Downloaded display.sh has a syntax error; nothing changed."; exit 1; }
 
-# pygame = smooth fade, Pillow = day labels, DejaVu = label font.
-echo "Installing python3-pygame, python3-pil, fonts-dejavu-core (if missing)..."
-pkgs="python3-pygame python3-pil fonts-dejavu-core"
-if ! DEBIAN_FRONTEND=noninteractive apt-get install -y $pkgs >/dev/null 2>&1; then
-    apt-get update -qq >/dev/null 2>&1 || true
-    DEBIAN_FRONTEND=noninteractive apt-get install -y $pkgs >/dev/null 2>&1 \
-        || echo "NOTE: package install failed; Fridays will flip without the smooth fade."
-fi
+# pygame = smooth fade, Pillow = day labels, Liberation Serif = label font
+# (matches the slides), DejaVu = fallback font. One at a time so a missing
+# package can't block the others.
+echo "Installing python3-pygame, python3-pil and fonts (if missing)..."
+updated=no
+for pkg in python3-pygame python3-pil fonts-liberation2 fonts-liberation fonts-dejavu-core; do
+    dpkg -s "$pkg" >/dev/null 2>&1 && continue
+    if ! DEBIAN_FRONTEND=noninteractive apt-get install -y "$pkg" >/dev/null 2>&1; then
+        if [[ "$updated" == no ]]; then apt-get update -qq >/dev/null 2>&1 || true; updated=yes; fi
+        DEBIAN_FRONTEND=noninteractive apt-get install -y "$pkg" >/dev/null 2>&1 \
+            || echo "NOTE: couldn't install $pkg"
+    fi
+done
 /usr/bin/python3 -c "import pygame" 2>/dev/null && echo "pygame OK" || echo "NOTE: pygame missing; no smooth fade."
 
 backup="$DST.bak-$(date +%Y%m%d-%H%M%S)"
@@ -51,4 +56,4 @@ systemctl restart "$SERVICE"
 sleep 3
 systemctl is-active --quiet "$SERVICE" && echo "Installed. $SERVICE restarted and running." \
     || { echo "WARNING: $SERVICE is not running. Restore with: cp $backup $DST && systemctl restart $SERVICE"; exit 1; }
-echo "Fridays: Fri/Sat/Sun every 3 seconds with a smooth fade. Day label at the top every day."
+echo "Fridays: Fri/Sat/Sun every 3 seconds with a smooth fade. Day label at the bottom every day (Saturday = Shabbos)."
