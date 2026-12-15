@@ -282,7 +282,7 @@ play_video() {
     [[ -n "$VIEWER_PID" ]] && kill -STOP "$VIEWER_PID" 2>/dev/null
     mpv --fs --no-border --geometry=0:0 --ontop --no-terminal --really-quiet --ao=alsa --profile=fast \
         --no-osc --no-input-default-bindings --cursor-autohide=always \
-        --hwdec=auto-safe --vd-lavc-threads=4 --vd-lavc-skiploopfilter=all \
+        --hwdec=no --vd-lavc-threads=4 --vd-lavc-skiploopfilter=all \
         --framedrop=vo "$1"
     rc=$?
     [[ -n "$VIEWER_PID" ]] && kill -CONT "$VIEWER_PID" 2>/dev/null
@@ -404,8 +404,8 @@ if not found:
                 NEXT_VIDEO_AT=$(( $(date +%s) + VIDEO_SECONDS ))
                 echo "[display] Picture for ${VIDEO_SECONDS}s, then the video again"
             else
-                echo "[display] video didn't play properly; trying again in 5 minutes"
-                NEXT_VIDEO_AT=$(( $(date +%s) + 300 ))
+                echo "[display] video didn't play properly; trying again in 30 seconds"
+                NEXT_VIDEO_AT=$(( $(date +%s) + 30 ))
             fi
             continue
         fi
