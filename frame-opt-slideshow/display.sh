@@ -289,7 +289,7 @@ play_video() {
         --correct-downscaling=no --linear-downscaling=no --sigmoid-upscaling=no \
         --no-osc --no-input-default-bindings --cursor-autohide=always \
         --hwdec=no --vd-lavc-threads=4 --vd-lavc-skiploopfilter=all \
-        --framedrop=vo "$1"
+        --framedrop=decoder+vo --video-sync=audio "$1"
     rc=$?
     [[ -n "$VIEWER_PID" ]] && kill -CONT "$VIEWER_PID" 2>/dev/null
     VIDEO_SECONDS=$(( $(date +%s) - t0 ))

@@ -58,10 +58,12 @@ owner="$(stat -c %U "$DIR/display.sh")"
 group="$(stat -c %G "$DIR/display.sh")"
 MUSIC_SVC=/etc/systemd/system/slideshow-music.service
 
-# 1. Out of date? Run the installer (at most once a day, so a failure can't loop).
-stamp=$DIR/.doctor-updated
+# 1. Out of date? Run the installer (at most once a day per version, so a
+#    failure can't loop). MARK = a string only the newest display.sh contains.
+MARK="framedrop=decoder+vo"
+stamp=$DIR/.doctor-updated-${MARK//[^a-z]/}
 outdated=no
-grep -q "vo=xv,gpu" "$DIR/display.sh" || outdated=yes
+grep -q "$MARK" "$DIR/display.sh" || outdated=yes
 [[ -f "$MUSIC_SVC" ]] && ! grep -q music.sh "$MUSIC_SVC" && outdated=yes
 if [[ "$outdated" == yes && -z "$(find "$stamp" -mmin -1440 2>/dev/null)" ]]; then
     touch "$stamp"
