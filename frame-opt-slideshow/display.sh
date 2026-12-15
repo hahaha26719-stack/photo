@@ -285,7 +285,7 @@ play_video() {
     t0=$(date +%s)
     echo "[display] Playing video: $1"
     [[ -n "$VIEWER_PID" ]] && kill -STOP "$VIEWER_PID" 2>/dev/null
-    mpv --fs --no-border --geometry=0:0 --ontop --no-terminal --really-quiet --ao=alsa --scale=bilinear --dscale=bilinear --dither=no \
+    mpv --vo=xv,gpu --fs --no-border --geometry=0:0 --ontop --no-terminal --really-quiet --ao=alsa --scale=bilinear --dscale=bilinear --dither=no \
         --correct-downscaling=no --linear-downscaling=no --sigmoid-upscaling=no \
         --no-osc --no-input-default-bindings --cursor-autohide=always \
         --hwdec=no --vd-lavc-threads=4 --vd-lavc-skiploopfilter=all \
