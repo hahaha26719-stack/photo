@@ -1,9 +1,12 @@
 #!/bin/bash
-# Background music for the frame (run by slideshow-music.service).
-# Loops everything in /opt/slideshow/music, except on video days (a file
-# named for today in /opt/slideshow/videos): then the music is fully off,
-# so the video can use the HDMI sound. Re-checks every 20 seconds.
+# Background sound for the frame (run by slideshow-music.service).
+# What plays, re-checked every 20 seconds:
+#   - video day (a file named for today in /opt/slideshow/videos): nothing,
+#     so the video can use the HDMI sound
+#   - a sound file for today in /opt/slideshow/audio (YYYY-MM-DD.*): that, on loop
+#   - otherwise: everything in /opt/slideshow/music, on loop
 MUSIC_DIR=/opt/slideshow/music
+AUDIO_DIR=/opt/slideshow/audio
 VID_DIR=/opt/slideshow/videos
 TEST_FILE=/opt/slideshow/test_date      # same test-date mode as display.sh
 VOLUME="${VOLUME:-100}"
@@ -18,21 +21,34 @@ today() {
     echo "$d"
 }
 
-pid=""
-trap '[[ -n "$pid" ]] && kill "$pid" 2>/dev/null; exit 0' TERM INT
+# what should be playing right now ("" = nothing)
+wanted() {
+    local d f
+    d="$(today)"
+    compgen -G "$VID_DIR/$d.*" >/dev/null && { echo ""; return; }
+    for f in "$AUDIO_DIR/$d".*; do
+        [[ -f "$f" ]] && { echo "$f"; return; }
+    done
+    echo "$MUSIC_DIR"
+}
+
+pid=""; cur="none"
+stop() { [[ -n "$pid" ]] && kill "$pid" 2>/dev/null && wait "$pid" 2>/dev/null; pid=""; }
+trap 'stop; exit 0' TERM INT
 
 while true; do
-    if compgen -G "$VID_DIR/$(today).*" >/dev/null; then
-        if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
-            kill "$pid"; wait "$pid" 2>/dev/null
-            echo "[music] video day: music off"
+    w="$(wanted)"
+    if [[ "$w" != "$cur" ]] || { [[ -n "$w" ]] && ! kill -0 "$pid" 2>/dev/null; }; then
+        stop
+        if [[ -n "$w" ]]; then
+            mpv --no-video --no-terminal --really-quiet --ao=alsa --loop-playlist=inf \
+                --loop-file=inf --volume="$VOLUME" --volume-max=150 "$w" &
+            pid=$!
+            echo "[music] playing $w"
+        else
+            echo "[music] video day: sound off"
         fi
-        pid=""
-    elif [[ -z "$pid" ]] || ! kill -0 "$pid" 2>/dev/null; then
-        mpv --no-video --no-terminal --really-quiet --ao=alsa --loop-playlist=inf \
-            --volume="$VOLUME" --volume-max=150 "$MUSIC_DIR" &
-        pid=$!
-        echo "[music] music on"
+        cur="$w"
     fi
     sleep 20
 done
