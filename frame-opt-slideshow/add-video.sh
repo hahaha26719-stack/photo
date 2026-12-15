@@ -105,14 +105,15 @@ else
     fi
 fi
 
-# The board can't decode full-HD smoothly, so convert anything taller than
-# 720p once, with settings that are cheap to decode (-tune fastdecode).
+# The board can't draw more than ~540p smoothly, so convert anything taller
+# once, with settings that are cheap to decode (-tune fastdecode).
+MAX_H=540
 height="$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 "$tmp/in" 2>/dev/null | head -n1)"
-if [[ "${height:-0}" -gt 720 ]]; then
-    echo "Converting ${height}p -> 720p (about 15-25 minutes on this board)."
+if [[ "${height:-0}" -gt $MAX_H ]]; then
+    echo "Converting ${height}p -> ${MAX_H}p (about 10-20 minutes on this board)."
     echo "Safe to close SSH. Progress: tail -f $LOG"
     nice -n 10 ffmpeg -nostdin -hide_banner -loglevel error -stats -i "$tmp/in" \
-        -vf scale=-2:720 -c:v libx264 -preset veryfast -tune fastdecode -crf 23 \
+        -vf scale=-2:$MAX_H -c:v libx264 -preset veryfast -tune fastdecode -crf 23 \
         -c:a aac -b:a 128k -movflags +faststart "$tmp/out.mp4" 2>>"$LOG"
     mv "$tmp/out.mp4" "$LIB/$name.mp4"
 else
