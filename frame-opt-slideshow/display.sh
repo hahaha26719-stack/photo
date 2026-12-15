@@ -18,6 +18,11 @@ TEST_IMG="/opt/slideshow/test.png"
 FLIP_SECONDS=3    # Friday: seconds each photo stays up
 
 export DISPLAY=:0
+# mpv/SDL want a private per-user runtime folder (silences "XDG_RUNTIME_DIR is invalid")
+if [[ -z "${XDG_RUNTIME_DIR:-}" || ! -d "$XDG_RUNTIME_DIR" ]]; then
+    export XDG_RUNTIME_DIR="/tmp/runtime-$(id -u)"
+    mkdir -p "$XDG_RUNTIME_DIR" && chmod 700 "$XDG_RUNTIME_DIR"
+fi
 
 # Only one copy may drive the screen. Two copies would each start a viewer and
 # kill the other's, so the picture keeps going on and off. A second copy waits
