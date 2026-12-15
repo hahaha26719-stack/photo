@@ -6,7 +6,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/hahaha26719-stack/photo/main/frame-opt-slideshow/setup-music.sh | bash -s 'https://...link...'
 # Without a link it just (re)installs the service for files already in the folder.
 #
-# Volume: edit --volume=... in /etc/systemd/system/slideshow-music.service
+# Volume: edit Environment=VOLUME=... in /etc/systemd/system/slideshow-music.service
 #         (100 = normal, up to 150 = boosted), then: systemctl restart slideshow-music
 # Stop:   systemctl disable --now slideshow-music
 set -euo pipefail
@@ -46,6 +46,9 @@ chown -R "$USER_NAME" "$MUSIC_DIR"
 
 ls "$MUSIC_DIR"/* >/dev/null 2>&1 || { echo "No music files in $MUSIC_DIR yet. Run again with a link."; exit 1; }
 
+curl -fsSL https://raw.githubusercontent.com/hahaha26719-stack/photo/main/frame-opt-slideshow/music.sh -o /opt/slideshow/music.sh
+chmod 755 /opt/slideshow/music.sh
+
 cat > "$SERVICE" <<EOF
 [Unit]
 Description=Slideshow background music (loops $MUSIC_DIR)
@@ -55,7 +58,8 @@ After=sound.target network.target
 Type=simple
 User=$USER_NAME
 SupplementaryGroups=audio
-ExecStart=/usr/bin/mpv --no-video --no-terminal --really-quiet --input-ipc-server=/tmp/slideshow-music.sock --loop-playlist=inf --volume=100 --volume-max=150 $MUSIC_DIR
+Environment=VOLUME=100
+ExecStart=/opt/slideshow/music.sh
 Restart=always
 RestartSec=5
 

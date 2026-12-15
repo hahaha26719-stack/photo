@@ -398,7 +398,6 @@ if not found:
     VIDEO=""
     [[ "$IS_SKIPPED" != "yes" ]] && VIDEO="$(find_video "$TODAY")"
     if [[ -n "$VIDEO" ]] && command -v mpv >/dev/null; then
-        music_pause yes
         now=$(date +%s)
         if (( now >= NEXT_VIDEO_AT )); then
             if play_video "$VIDEO" && (( VIDEO_SECONDS >= 5 )); then
@@ -417,7 +416,6 @@ if not found:
     fi
     [[ -n "$VIDEO" ]] && echo "[display] video scheduled but mpv isn't installed"
     NEXT_VIDEO_AT=0
-    music_pause no
 
     # Re-check once a minute so a midnight rollover flips to/from black
     # even if the cron restart hasn't fired yet.

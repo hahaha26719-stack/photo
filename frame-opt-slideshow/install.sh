@@ -42,14 +42,34 @@ owner="$(stat -c %U "$DST")"; group="$(stat -c %G "$DST")"
 install -m 755 -o "$owner" -g "$group" "$tmpd/display.sh" "$DST"
 install -m 644 -o "$owner" -g "$group" "$tmpd/fader.py"   "$DIR/fader.py"
 
-# Let display.sh pause the background music on video days.
+# Music: music.sh turns the music fully off on video days.
+curl -fsSL "$BASE/music.sh" -o "$tmpd/music.sh"
+bash -n "$tmpd/music.sh" && install -m 755 -o "$owner" -g "$group" "$tmpd/music.sh" "$DIR/music.sh"
 MUSIC_SVC=/etc/systemd/system/slideshow-music.service
-if [[ -f "$MUSIC_SVC" ]] && ! grep -q input-ipc-server "$MUSIC_SVC"; then
-    sed -i 's#--no-video #--no-video --input-ipc-server=/tmp/slideshow-music.sock #' "$MUSIC_SVC"
+if [[ -f "$MUSIC_SVC" ]] && ! grep -q "music.sh" "$MUSIC_SVC"; then
+    vol="$(sed -n 's/.*--volume=\([0-9]*\).*/\1/p' "$MUSIC_SVC" | head -n1)"
+    cat > "$MUSIC_SVC" <<UNIT
+[Unit]
+Description=Slideshow background music (off on video days)
+After=sound.target
+
+[Service]
+Type=simple
+User=$owner
+SupplementaryGroups=audio
+Environment=VOLUME=${vol:-100}
+ExecStart=$DIR/music.sh
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+UNIT
     systemctl daemon-reload
-    systemctl restart slideshow-music.service || true
-    echo "Music service can now be paused on video days."
+    echo "Music service updated: music is off on video days."
 fi
+[[ -f "$MUSIC_SVC" ]] && systemctl restart slideshow-music.service || true
+
 mkdir -p "$DIR/videos" && chown "$owner:$group" "$DIR/videos"
 
 systemctl restart "$SERVICE"
