@@ -36,7 +36,9 @@ wanted() {
     if [[ "$(cat "$MODE_FILE" 2>/dev/null)" == local ]]; then echo "$MUSIC_DIR"; else echo "stream"; fi
 }
 
-pid=""; cur="none"
+pid=""; cur="none"; last_read=""; still=0
+# bytes the player has read so far; it stops growing if the player is stuck
+read_bytes() { awk '/^rchar/{print $2}' "/proc/$pid/io" 2>/dev/null; }
 stop() { [[ -n "$pid" ]] && kill "$pid" 2>/dev/null && wait "$pid" 2>/dev/null; pid=""; }
 trap 'stop; exit 0' TERM INT
 
@@ -47,7 +49,7 @@ while true; do
         if [[ -n "$w" ]]; then
             if [[ "$w" == "stream" ]]; then
                 mpv --no-video --no-terminal --really-quiet --ao=alsa --loop-playlist=inf \
-                    --network-timeout=15 --volume="$VOLUME" --volume-max=150 "$STREAM" "$MUSIC_DIR" &
+                    --network-timeout=15 --demuxer-max-bytes=8MiB --demuxer-max-back-bytes=1MiB --volume="$VOLUME" --volume-max=150 "$STREAM" "$MUSIC_DIR" &
             elif [[ -d "$w" ]]; then
                 mpv --no-video --no-terminal --really-quiet --ao=alsa --loop-playlist=inf \
                     --volume="$VOLUME" --volume-max=150 "$w" &
@@ -60,7 +62,21 @@ while true; do
         else
             echo "[music] video day: sound off"
         fi
-        cur="$w"
+        cur="$w"; last_read=""; still=0
+    elif [[ -n "$pid" ]]; then
+        # Stuck player (e.g. the live stream stalled): nothing read for a minute -> restart it
+        r="$(read_bytes)"
+        if [[ -n "$r" && "$r" == "$last_read" ]]; then
+            still=$((still + 1))
+            if (( still >= 3 )); then
+                echo "[music] player stuck (no data for a minute); restarting it"
+                stop; cur="none"; still=0; last_read=""
+                continue
+            fi
+        else
+            still=0
+        fi
+        last_read="$r"
     fi
     sleep 20
 done
