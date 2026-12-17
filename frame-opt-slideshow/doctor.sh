@@ -56,6 +56,29 @@ flock -n 8 || exit 0
 
 owner="$(stat -c %U "$DIR/display.sh")"
 group="$(stat -c %G "$DIR/display.sh")"
+
+# 0. Black box. Armbian keeps its logs in RAM, so after a surprise restart nothing is
+#    left to read. Every run saves a heartbeat on the SD card; if the next run sees a
+#    different boot (or a new slideshow start), it writes what the board was doing just
+#    before into /opt/slideshow/blackbox.log.
+BB=$DIR/blackbox.log; HB=$DIR/.heartbeat
+boot_id="$(cat /proc/sys/kernel/random/boot_id)"
+now_s=$(date +%s)
+temp_c=$(( $(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo 0) / 1000 ))
+load_1=$(cut -d' ' -f1 /proc/loadavg)
+mem_mb=$(( $(awk '/MemAvailable/{print $2}' /proc/meminfo) / 1024 ))
+slide_ts="$(systemctl show -p ActiveEnterTimestamp --value slideshow-display.service 2>/dev/null)"
+slide_s=$(date -d "${slide_ts:-now}" +%s 2>/dev/null || echo 0)
+if [[ -f "$HB" ]]; then
+    read -r hb_boot hb_time hb_temp hb_load hb_mem hb_slide < "$HB" || true
+    if [[ "${hb_boot:-}" != "$boot_id" ]]; then
+        up_s=$(( now_s - $(date -d "$(uptime -s)" +%s) ))
+        echo "$(date '+%F %T') BOARD RESTARTED. Last seen alive $(date -d "@${hb_time:-0}" '+%F %T') (CPU ${hb_temp:-?}C, load ${hb_load:-?}, free memory ${hb_mem:-?}MB). Up for ${up_s}s now. Last shutdown record: $(last -x -n 3 2>/dev/null | grep -E 'shutdown|reboot' | head -n2 | tr -s ' ' | tr '\n' '|')" >> "$BB"
+    elif [[ "${hb_slide:-0}" != "$slide_s" && "$slide_s" != 0 ]]; then
+        echo "$(date '+%F %T') SLIDESHOW RESTARTED at $(date -d "@$slide_s" '+%F %T') (board did not restart). Before that: CPU ${hb_temp:-?}C, load ${hb_load:-?}, free memory ${hb_mem:-?}MB. Last doctor note: $(tail -n1 "$LOG" 2>/dev/null)" >> "$BB"
+    fi
+fi
+echo "$boot_id $now_s $temp_c $load_1 $mem_mb $slide_s" > "$HB"
 MUSIC_SVC=/etc/systemd/system/slideshow-music.service
 
 # 1. Out of date? Run the installer (at most once a day per version, so a

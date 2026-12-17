@@ -299,6 +299,18 @@ play_video() {
 
 TEST_DATE_FILE="/opt/slideshow/test_date"   # testing only, see test-friday.sh
 
+# Settings saved from the web page (FLIP_SECONDS=, TRANSITION_SECONDS=; numbers only)
+SETTINGS_FILE="/opt/slideshow/settings.conf"
+if [[ -f "$SETTINGS_FILE" ]]; then
+    while IFS='=' read -r _k _v; do
+        [[ "$_v" =~ ^[0-9]+(\.[0-9]+)?$ ]] || continue
+        case "$_k" in
+            FLIP_SECONDS) FLIP_SECONDS="$_v" ;;
+            TRANSITION_SECONDS) TRANSITION_SECONDS="$_v" ;;
+        esac
+    done < "$SETTINGS_FILE"
+fi
+
 while true; do
     TODAY=$(date +%F)
 

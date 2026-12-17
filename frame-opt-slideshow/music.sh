@@ -11,6 +11,7 @@ MUSIC_DIR=/opt/slideshow/music
 AUDIO_DIR=/opt/slideshow/audio
 VID_DIR=/opt/slideshow/videos
 TEST_FILE=/opt/slideshow/test_date      # same test-date mode as display.sh
+MODE_FILE=/opt/slideshow/music_mode     # "stream" (default) or "local", set on the web page
 VOLUME="${VOLUME:-100}"
 STREAM="https://play.radioking.io/niggunei-chabad1"
 
@@ -32,7 +33,7 @@ wanted() {
     for f in "$AUDIO_DIR/$d".*; do
         [[ -f "$f" ]] && { echo "$f"; return; }
     done
-    echo "stream"
+    if [[ "$(cat "$MODE_FILE" 2>/dev/null)" == local ]]; then echo "$MUSIC_DIR"; else echo "stream"; fi
 }
 
 pid=""; cur="none"
@@ -47,6 +48,9 @@ while true; do
             if [[ "$w" == "stream" ]]; then
                 mpv --no-video --no-terminal --really-quiet --ao=alsa --loop-playlist=inf \
                     --network-timeout=15 --volume="$VOLUME" --volume-max=150 "$STREAM" "$MUSIC_DIR" &
+            elif [[ -d "$w" ]]; then
+                mpv --no-video --no-terminal --really-quiet --ao=alsa --loop-playlist=inf \
+                    --volume="$VOLUME" --volume-max=150 "$w" &
             else
                 mpv --no-video --no-terminal --really-quiet --ao=alsa --loop-file=inf \
                     --volume="$VOLUME" --volume-max=150 "$w" &
