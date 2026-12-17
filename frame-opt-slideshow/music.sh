@@ -4,12 +4,15 @@
 #   - video day (a file named for today in /opt/slideshow/videos): nothing,
 #     so the video can use the HDMI sound
 #   - a sound file for today in /opt/slideshow/audio (YYYY-MM-DD.*): that, on loop
-#   - otherwise: everything in /opt/slideshow/music, on loop
+#   - otherwise: the live Niggunei Chabad Radio stream (24/6). If the stream is
+#     down or can't be reached (e.g. Shabbos, no internet), mpv moves on to the
+#     files in /opt/slideshow/music, and tries the stream again after them.
 MUSIC_DIR=/opt/slideshow/music
 AUDIO_DIR=/opt/slideshow/audio
 VID_DIR=/opt/slideshow/videos
 TEST_FILE=/opt/slideshow/test_date      # same test-date mode as display.sh
 VOLUME="${VOLUME:-100}"
+STREAM="https://play.radioking.io/niggunei-chabad1"
 
 today() {
     local d t
@@ -29,7 +32,7 @@ wanted() {
     for f in "$AUDIO_DIR/$d".*; do
         [[ -f "$f" ]] && { echo "$f"; return; }
     done
-    echo "$MUSIC_DIR"
+    echo "stream"
 }
 
 pid=""; cur="none"
@@ -41,8 +44,13 @@ while true; do
     if [[ "$w" != "$cur" ]] || { [[ -n "$w" ]] && ! kill -0 "$pid" 2>/dev/null; }; then
         stop
         if [[ -n "$w" ]]; then
-            mpv --no-video --no-terminal --really-quiet --ao=alsa --loop-playlist=inf \
-                --loop-file=inf --volume="$VOLUME" --volume-max=150 "$w" &
+            if [[ "$w" == "stream" ]]; then
+                mpv --no-video --no-terminal --really-quiet --ao=alsa --loop-playlist=inf \
+                    --network-timeout=15 --volume="$VOLUME" --volume-max=150 "$STREAM" "$MUSIC_DIR" &
+            else
+                mpv --no-video --no-terminal --really-quiet --ao=alsa --loop-file=inf \
+                    --volume="$VOLUME" --volume-max=150 "$w" &
+            fi
             pid=$!
             echo "[music] playing $w"
         else
