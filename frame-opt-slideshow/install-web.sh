@@ -66,7 +66,12 @@ EOF
 visudo -cf "$tmp/sudoers" >/dev/null
 install -m 440 "$tmp/sudoers" "$SUDOERS"
 
-# restart the web app (the socket starts it again on the next visit)
-systemctl stop slideshow-web.service 2>/dev/null || true
+# Keep the web page always on (no idle shutdown, starts at boot, restarts if it crashes)
+mkdir -p /etc/systemd/system/slideshow-web.service.d
+printf '[Service]\nEnvironment=IDLE_TIMEOUT=315360000\nRestart=always\nRestartSec=5\n' \
+    > /etc/systemd/system/slideshow-web.service.d/always-on.conf
+systemctl daemon-reload
+systemctl add-wants multi-user.target slideshow-web.service
+systemctl restart slideshow-web.service 2>/dev/null || true
 echo
 echo "Done. Open the frame's page and use the new 'Tools' card, or go to /tools."
