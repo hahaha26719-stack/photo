@@ -170,6 +170,24 @@ def _today_plan():
     return "regular music"
 
 
+_song = {"at": 0.0, "text": ""}
+
+
+def _song_name():
+    """Song title from the radio's public page. Cached for 20 s, so opening the web page
+    doesn't wait on the internet every time."""
+    if time.time() - _song["at"] < 20:
+        return _song["text"]
+    try:
+        with urllib.request.urlopen(STREAM_API, timeout=2) as r:
+            t = json.load(r)
+        text = t.get("title", "") + (" - " + t["artist"] if t.get("artist") else "")
+    except Exception:
+        text = "(couldn't look up the song name)"
+    _song["at"], _song["text"] = time.time(), text
+    return text
+
+
 def music_now():
     """What the music player is doing: dict(kind, text, detail)."""
     for pid in (p for p in os.listdir("/proc") if p.isdigit()):
@@ -193,12 +211,7 @@ def music_now():
         if local:
             return {"kind": "backup", "text": "Downloaded music", "detail": os.path.basename(local[0])}
         if "radioking" in args:
-            try:
-                with urllib.request.urlopen(STREAM_API, timeout=4) as r:
-                    t = json.load(r)
-                detail = t.get("title", "") + (" - " + t["artist"] if t.get("artist") else "")
-            except Exception:
-                detail = "(couldn't look up the song name)"
+            detail = _song_name()
             return {"kind": "stream", "text": "Live: Niggunei Chabad Radio", "detail": detail}
         return {"kind": "backup", "text": "Downloaded music", "detail": ""}
     return {"kind": "off", "text": "Nothing playing", "detail": "video day, or the music service is stopped"}
@@ -569,3 +582,12 @@ def restart():
         return _back("Unknown service.", "error")
     ok = _restart(unit)
     return _back(f"Restarted the {what}." if ok else "Couldn't restart (permission). Re-run the web installer.", "ok" if ok else "error")
+
+
+@bp.after_app_request
+def _cache_photos(resp):
+    """The photo list shows every photo as a thumbnail (the full image). Let the browser
+    keep them for 5 minutes instead of loading them all again on every visit."""
+    if request.path.startswith("/image/") and resp.status_code == 200:
+        resp.headers["Cache-Control"] = "private, max-age=300"
+    return resp
