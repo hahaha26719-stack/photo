@@ -22,7 +22,7 @@ import urllib.request
 from datetime import date, datetime
 from urllib.parse import urlparse
 
-from flask import Blueprint, redirect, render_template_string, request, url_for
+from flask import Blueprint, current_app, redirect, render_template_string, request, url_for
 
 import auth
 
@@ -403,8 +403,13 @@ CARD = """
 
 @bp.app_context_processor
 def _inject():
+    """Adds the Tools card to the main photos page only. The card is rendered straight
+    with Jinja, which doesn't run context processors, so this can't call itself."""
+    if request.endpoint != "index":
+        return {}
     try:
-        return {"extras_card": render_template_string(CARD, now=music_now(), plan=_today_plan(), temp=_temp())}
+        card = current_app.jinja_env.from_string(CARD).render(now=music_now(), plan=_today_plan(), temp=_temp())
+        return {"extras_card": card}
     except Exception:
         return {"extras_card": ""}
 
