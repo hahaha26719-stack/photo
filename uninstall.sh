@@ -1,8 +1,8 @@
 #!/bin/bash
 # Removes the captive portal and restores wlan0 / WiFi autoconnect. eth0 is never touched.
 [ "$EUID" = 0 ] || { echo "run as root"; exit 1; }
-systemctl disable --now captive-portal portal-firewall 2>/dev/null
-rm -f /etc/systemd/system/captive-portal.service /etc/systemd/system/portal-firewall.service
+systemctl disable --now captive-portal portal-firewall portal-ap 2>/dev/null
+rm -f /etc/systemd/system/captive-portal.service /etc/systemd/system/portal-firewall.service /etc/systemd/system/portal-ap.service /etc/hostapd/portal.conf
 systemctl daemon-reload
 LAN=wlan0; [ -f /etc/captive-portal.env ] && . /etc/captive-portal.env
 for spec in "filter INPUT -i $LAN -j PORTAL_IN" "filter FORWARD -j PORTAL_FWD" \
@@ -22,6 +22,9 @@ sed -i '/^DNSMASQ_EXCEPT="lo"$/d' /etc/default/dnsmasq 2>/dev/null
 systemctl disable --now dnsmasq 2>/dev/null
 sysctl -qw net.ipv4.ip_forward=0
 nmcli con delete portal-ap 2>/dev/null
+ip addr flush dev "$LAN" 2>/dev/null
+rm -f /etc/NetworkManager/conf.d/99-captive-portal.conf
+nmcli general reload conf 2>/dev/null; nmcli dev set "$LAN" managed yes 2>/dev/null
 if [ -f /etc/captive-portal.wifi-autoconnect ]; then
   while read -r c; do [ -n "$c" ] && nmcli con mod "$c" connection.autoconnect yes; done \
     < /etc/captive-portal.wifi-autoconnect
