@@ -5,6 +5,7 @@
 LAN=${LAN:-wlan0}; WAN=${WAN:-eth0}; PI_IP=${PI_IP:-192.168.50.1}; NET=${NET:-192.168.50.0/24}
 set -e
 sysctl -qw net.ipv4.ip_forward=1
+sysctl -qw net.netfilter.nf_conntrack_acct=1   # needed for allowlist (connbytes)
 ipset create authed hash:ip -exist
 
 chain() { iptables -t "$1" -N "$2" 2>/dev/null || iptables -t "$1" -F "$2"; }

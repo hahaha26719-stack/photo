@@ -41,6 +41,9 @@ def init_db():
         c.execute("""CREATE TABLE IF NOT EXISTS users(
             id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, pw TEXT NOT NULL,
             blocked_sites TEXT NOT NULL DEFAULT '', blocked_times TEXT NOT NULL DEFAULT '')""")
+        cols = [r[1] for r in c.execute("PRAGMA table_info(users)")]
+        if "site_mode" not in cols:  # older installs: keep their blocklists
+            c.execute("ALTER TABLE users ADD COLUMN site_mode TEXT NOT NULL DEFAULT 'block'")
         c.execute("""CREATE TABLE IF NOT EXISTS sessions(
             ip TEXT PRIMARY KEY, user_id INTEGER NOT NULL, started REAL NOT NULL)""")
 
@@ -63,7 +66,8 @@ def in_blocked_time(blocked_times, now=None):
 
 def sync_fw():
     with db() as c:
-        users = {r["id"]: split(r["blocked_sites"]) for r in c.execute("SELECT * FROM users")}
+        users = {r["id"]: (r["site_mode"], split(r["blocked_sites"]))
+                 for r in c.execute("SELECT * FROM users")}
         sess = [(r["ip"], r["user_id"]) for r in c.execute("SELECT * FROM sessions")]
     fw.sync(users, sess)
 
@@ -115,7 +119,7 @@ def check_csrf():
 
 PAGE = """<!doctype html><meta name=viewport content="width=device-width,initial-scale=1">
 <title>WiFi</title><style>body{font-family:sans-serif;max-width:640px;margin:2em auto;padding:0 1em}
-input,textarea{width:100%;padding:.5em;margin:.2em 0 .8em;box-sizing:border-box}
+input,textarea,select{width:100%;padding:.5em;margin:.2em 0 .8em;box-sizing:border-box}
 button{padding:.5em 1em}table{width:100%}fieldset{margin:1em 0}.err{color:#b00}</style>
 """
 
@@ -139,13 +143,15 @@ ADMIN = PAGE + """<h2>Admin</h2>
 {% else %}<tr><td>none</td></tr>{% endfor %}</table>
 <h3>New user</h3><form method=post action="/admin/user"><input type=hidden name=csrf value="{{csrf()}}">
 Username<input name=username required>Password<input name=password type=password required>
-Blocked sites (one per line, e.g. youtube.com)<textarea name=blocked_sites rows=3></textarea>
+Sites mode<select name=site_mode><option value=allow selected>Allow only these sites (everything else blocked)</option><option value=block>Block these sites (everything else allowed)</option></select>
+Sites (one per line, e.g. wikipedia.org)<textarea name=blocked_sites rows=3></textarea>
 Blocked times (comma separated, e.g. 22:00-07:00, 12:00-13:00)<input name=blocked_times>
 <button>Create</button></form>
 <h3>Users</h3>{% for u in users %}<fieldset><legend>{{u.username}}</legend>
 <form method=post action="/admin/user/{{u.id}}"><input type=hidden name=csrf value="{{csrf()}}">
 New password (leave empty to keep)<input name=password type=password>
-Blocked sites<textarea name=blocked_sites rows=3>{{u.blocked_sites}}</textarea>
+Sites mode<select name=site_mode><option value=allow {{'selected' if u.site_mode=='allow'}}>Allow only these sites (everything else blocked)</option><option value=block {{'selected' if u.site_mode=='block'}}>Block these sites (everything else allowed)</option></select>
+Sites<textarea name=blocked_sites rows=3>{{u.blocked_sites}}</textarea>
 Blocked times<input name=blocked_times value="{{u.blocked_times}}">
 <button>Save</button></form>
 <form method=post action="/admin/user/{{u.id}}/delete" onsubmit="return confirm('Delete?')"><input type=hidden name=csrf value="{{csrf()}}"><button>Delete</button></form>
@@ -156,6 +162,11 @@ def rate_limited(ip):
     t = [x for x in fails.get(ip, []) if time.time() - x < 300]
     fails[ip] = t
     return len(t) >= 5
+
+
+def clean_mode():
+    m = request.form.get("site_mode", "allow")
+    return m if m in ("allow", "block") else "allow"
 
 
 def clean_fields(sites, times):
@@ -237,8 +248,8 @@ def admin_new():
         return redirect(f"/admin?msg={err or 'Username and password required'}")
     try:
         with db() as c:
-            c.execute("INSERT INTO users(username,pw,blocked_sites,blocked_times) VALUES(?,?,?,?)",
-                      (name, generate_password_hash(pw), sites, times))
+            c.execute("INSERT INTO users(username,pw,blocked_sites,blocked_times,site_mode) "
+                      "VALUES(?,?,?,?,?)", (name, generate_password_hash(pw), sites, times, clean_mode()))
     except sqlite3.IntegrityError:
         return redirect("/admin?msg=Username already exists")
     sync_fw()
@@ -252,7 +263,8 @@ def admin_edit(uid):
     if err:
         return redirect(f"/admin?msg={err}")
     with db() as c:
-        c.execute("UPDATE users SET blocked_sites=?, blocked_times=? WHERE id=?", (sites, times, uid))
+        c.execute("UPDATE users SET blocked_sites=?, blocked_times=?, site_mode=? WHERE id=?",
+                  (sites, times, clean_mode(), uid))
         if request.form.get("password"):
             c.execute("UPDATE users SET pw=? WHERE id=?",
                       (generate_password_hash(request.form["password"]), uid))

@@ -19,7 +19,9 @@ Undo: `sudo /opt/captive-portal/uninstall.sh`
 ## Behavior
 - Not signed in: only the sign-in page. Phones show the sign-in popup.
 - Signed in: internet only. Guests can't reach the home network, Tailscale, or the Pi's other services.
-- Blocked sites per user: matched on the site name in HTTPS/HTTP (e.g. `youtube.com` also blocks `www.youtube.com`).
+- Sites per user, two modes (matched on the site name in HTTPS/HTTP, so `wikipedia.org` also covers `en.wikipedia.org`):
+  - **Allow only these sites** (default for new users): every other website and all non-web traffic is blocked. Most sites also load files from other domains (e.g. YouTube needs `youtube.com`, `googlevideo.com`, `ytimg.com`, `ggpht.com`); add those too, or the page breaks.
+  - **Block these sites**: everything else works.
 - Blocked times per user (`HH:MM-HH:MM`, may cross midnight): login refused, active sessions cut within 30s.
 - Sessions end after 12h or when the device leaves.
 - Blocked for everyone: DNS-over-TLS, QUIC, public DoH, OpenVPN/WireGuard/Tailscale/IPsec/L2TP/PPTP. Disguised VPNs on port 443 still get through.
