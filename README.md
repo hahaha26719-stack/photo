@@ -1,22 +1,29 @@
 # Captive portal for Banana Pi BPI-P2 Zero
 
-Layout: internet WiFi -> Pi `wlan0` (uplink) -> Pi onboard ethernet port `eth0` -> Netgear (AP mode) -> guests.
+Layout: home router -> Pi `eth0` (192.168.1.47, unchanged) -> Pi onboard WiFi `wlan0` = open guest hotspot.
 
 ## Install
-1. Netgear: disable DHCP/router mode (set to Access Point mode), plug one of its LAN ports into the Pi's Ethernet port.
-2. Pi: join your internet WiFi (`nmtui`).
-3. `sudo ./setup.sh` (asks for the admin password).
-4. From a phone on the Netgear WiFi, open `http://192.168.50.1:8080/admin`, create users.
+```
+git clone --single-branch --depth 1 -b captive-portal https://github.com/hahaha26719-stack/photo.git captive-portal
+cd captive-portal && sudo ./setup.sh
+```
+It asks for the guest WiFi name and an admin password, then:
+- backs up your firewall rules to `/root/captive-portal-backup-*/`
+- turns `wlan0` into hotspot `192.168.50.1` (saved WiFi networks stop auto-connecting)
+- adds its own firewall chains only; Tailscale, nginx, fleetpanel and SSH on eth0 keep working
+
+Admin panel: `http://192.168.1.47:8080/admin` from the home network (or `http://192.168.50.1:8080/admin` from the guest WiFi).
+
+Undo: `sudo /opt/captive-portal/uninstall.sh`
 
 ## Behavior
-- Unsigned devices: only DNS and the sign-in page work. Phones show the sign-in popup.
-- Signed in: internet, minus that user's blocked sites (matched in the HTTPS SNI / HTTP Host).
-- Blocked times (`HH:MM-HH:MM`, may cross midnight): login refused, active sessions dropped within 30s.
-- Sessions also end after 12h or when the device leaves the network.
-- Blocked for everyone: DNS-over-TLS, QUIC, public DoH resolvers, OpenVPN/WireGuard/IPsec/L2TP/PPTP. Disguised VPNs on port 443 still get through.
-- Plain DNS is forced to the Pi.
+- Not signed in: only the sign-in page. Phones show the sign-in popup.
+- Signed in: internet only. Guests can't reach the home network, Tailscale, or the Pi's other services.
+- Blocked sites per user: matched on the site name in HTTPS/HTTP (e.g. `youtube.com` also blocks `www.youtube.com`).
+- Blocked times per user (`HH:MM-HH:MM`, may cross midnight): login refused, active sessions cut within 30s.
+- Sessions end after 12h or when the device leaves.
+- Blocked for everyone: DNS-over-TLS, QUIC, public DoH, OpenVPN/WireGuard/Tailscale/IPsec/L2TP/PPTP. Disguised VPNs on port 443 still get through.
 
 ## Limits
-- The uplink is the Pi's onboard 2.4 GHz WiFi and the LAN port is 10/100, so expect roughly 20-50 Mbps. If the interface names differ (check `ip link`), run `LAN=<name> WAN=<name> sudo -E ./setup.sh`.
-- Blocking uses `iptables -m string`; `setup.sh` checks the kernel supports it.
-- The admin page is plain HTTP on the LAN; use a strong password.
+- Onboard 2.4 GHz WiFi: short range, roughly 10 devices.
+- Admin page is plain HTTP; use a strong password.

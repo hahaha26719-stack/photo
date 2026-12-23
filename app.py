@@ -15,6 +15,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import fw
 
 PI_IP = os.environ.get("PI_IP", "192.168.50.1")
+GUEST_NET = ipaddress.ip_network(os.environ.get("NET", "192.168.50.0/24"))
 DB_PATH = os.environ.get("DB_PATH", "/var/lib/captive-portal/portal.db")
 ADMIN_PASSWORD = os.environ["ADMIN_PASSWORD"]
 MAX_SESSION_SECONDS = 12 * 3600
@@ -77,6 +78,9 @@ def enforcer():
     while True:
         time.sleep(30)
         try:
+            if not fw.hooks_ok():  # e.g. Tailscale restarted and put its rules first
+                fw.reapply_base()
+                sync_fw()
             alive = neighbors_alive()
             with db() as c:
                 changed = False
@@ -168,6 +172,8 @@ def clean_fields(sites, times):
 @app.route("/login", methods=["GET", "POST"])
 def login():
     ip = request.remote_addr
+    if ipaddress.ip_address(ip) not in GUEST_NET:
+        return "Sign in from the guest WiFi. Admin panel: /admin", 403
     if request.method == "GET":
         return render_template_string(LOGIN)
     if rate_limited(ip):
@@ -288,4 +294,5 @@ if __name__ == "__main__":
     init_db()
     sync_fw()
     threading.Thread(target=enforcer, daemon=True).start()
-    app.run(host=PI_IP, port=8080, threaded=True)
+    # 0.0.0.0 so /admin also works from the home network (http://192.168.1.47:8080/admin)
+    app.run(host="0.0.0.0", port=8080, threaded=True)
