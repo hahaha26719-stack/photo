@@ -12,7 +12,7 @@ done
 for c in PORTAL_IN PORTAL_FWD PORTAL_USERS $(iptables -S | awk '/^-N pu_/{print $2}'); do iptables -F $c 2>/dev/null; done
 for c in PORTAL_IN PORTAL_FWD PORTAL_USERS $(iptables -S | awk '/^-N pu_/{print $2}'); do iptables -X $c 2>/dev/null; done
 for c in PORTAL_PRE PORTAL_POST; do iptables -t nat -F $c 2>/dev/null; iptables -t nat -X $c 2>/dev/null; done
-ipset destroy authed 2>/dev/null
+ipset destroy authed 2>/dev/null; ipset destroy dnsseen 2>/dev/null
 for i in $(uci show wireless | sed -n 's/^wireless\.\(portal_[^.=]*\)=wifi-iface$/\1/p'); do uci delete wireless.$i; done
 for i in $(uci show wireless | sed -n 's/^wireless\.\([^.=]*\)=wifi-iface$/\1/p'); do uci set wireless.$i.disabled=0; done
 for s in guest fwd_guest_wan guest_dhcp guest_dns guest_portal; do uci -q delete firewall.$s; done

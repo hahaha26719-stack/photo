@@ -27,8 +27,10 @@ fi
 $PM_UPDATE
 $PM_ADD python3 python3-sqlite3 iptables-nft ipset kmod-ipt-ipset kmod-nft-compat \
         iptables-mod-filter kmod-ipt-filter iptables-mod-conntrack-extra kmod-ipt-conntrack-extra
+$PM_ADD iptables-mod-ipset 2>/dev/null || true   # SET target, if packaged separately
 $PM_ADD python3-flask 2>/dev/null || { $PM_ADD python3-pip && pip3 install flask; }
 python3 -c "import flask, sqlite3" || { echo "ERROR: python flask/sqlite3 missing"; exit 1; }
+iptables -j SET --help >/dev/null 2>&1 || { echo "ERROR: iptables SET target missing"; exit 1; }
 for m in string connbytes connmark multiport set; do
   iptables -m $m --help >/dev/null 2>&1 || { echo "ERROR: iptables $m match missing"; exit 1; }
 done

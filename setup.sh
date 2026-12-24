@@ -22,6 +22,7 @@ echo "Firewall backup: $BACKUP/iptables.rules"
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y python3-flask ipset dnsmasq hostapd iw
 systemctl disable --now hostapd 2>/dev/null || true   # we run our own unit
+iptables -j SET --help >/dev/null 2>&1 || { echo "ERROR: iptables SET target missing"; exit 1; }
 for m in string connbytes connmark multiport; do
   iptables -m $m --help >/dev/null 2>&1 || { echo "ERROR: kernel lacks iptables $m match"; exit 1; }
 done

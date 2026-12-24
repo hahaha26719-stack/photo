@@ -24,6 +24,10 @@ Undo: `sudo /opt/captive-portal/uninstall.sh`
   - **Block these sites**: everything else works.
 - Blocked times per user (`HH:MM-HH:MM`, may cross midnight): login refused, active sessions cut within 30s.
 - Sessions end after 12h or when the device leaves.
+- DNS check: a signed-in device must keep sending DNS requests to the portal. If none arrive for 5 minutes
+  (device switched to its own DNS, DNS-over-HTTPS or a VPN), its internet is cut until it asks the portal
+  DNS again. The admin panel shows "DNS ok" / "no DNS: internet cut" per device. Change the time with
+  `DNS_GRACE=<seconds>` in `/etc/captive-portal.env`.
 - Blocked for everyone: DNS-over-TLS, QUIC, public DoH, OpenVPN/WireGuard/Tailscale/IPsec/L2TP/PPTP. Disguised VPNs on port 443 still get through.
 
 ## Limits

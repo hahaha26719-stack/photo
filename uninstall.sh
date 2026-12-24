@@ -16,7 +16,7 @@ for c in PORTAL_IN PORTAL_FWD PORTAL_USERS $(iptables -S | awk '/^-N pu_/{print 
   iptables -X $c 2>/dev/null; done
 iptables -t nat -F PORTAL_PRE 2>/dev/null; iptables -t nat -X PORTAL_PRE 2>/dev/null
 iptables -t nat -F PORTAL_POST 2>/dev/null; iptables -t nat -X PORTAL_POST 2>/dev/null
-ipset destroy authed 2>/dev/null
+ipset destroy authed 2>/dev/null; ipset destroy dnsseen 2>/dev/null
 rm -f /etc/dnsmasq.d/portal.conf /etc/sysctl.d/90-captive-portal.conf
 sed -i '/^DNSMASQ_EXCEPT="lo"$/d' /etc/default/dnsmasq 2>/dev/null
 systemctl disable --now dnsmasq 2>/dev/null

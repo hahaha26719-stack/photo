@@ -3,6 +3,10 @@
 # Existing rules (Tailscale, nginx, fleetpanel, ssh on eth0) are left alone.
 # LAN = guest WiFi hotspot, WAN = internet uplink.
 LAN=${LAN:-wlan0}; WAN=${WAN:-eth0}; PI_IP=${PI_IP:-192.168.50.1}; NET=${NET:-192.168.50.0/24}
+# A signed-in device must keep using the portal DNS. If it sends no DNS request for
+# DNS_GRACE seconds (e.g. it switched to DNS-over-HTTPS or a VPN), its internet is cut
+# until it asks the portal DNS again.
+DNS_GRACE=${DNS_GRACE:-300}
 set -e
 sysctl -qw net.ipv4.ip_forward=1
 sysctl -qw net.netfilter.nf_conntrack_acct=1   # needed for allowlist (connbytes)
@@ -16,10 +20,17 @@ hook() { # hook <table> <builtin> <args...>: put our jump at the top, exactly on
 }
 chain filter PORTAL_IN; chain filter PORTAL_FWD; chain filter PORTAL_USERS
 chain nat PORTAL_PRE; chain nat PORTAL_POST
+# (re)create after flushing, so a changed DNS_GRACE takes effect
+if ! ipset create dnsseen hash:ip timeout "$DNS_GRACE" -exist 2>/dev/null; then
+  ipset destroy dnsseen; ipset create dnsseen hash:ip timeout "$DNS_GRACE"
+fi
 
 # --- Guests -> the Pi itself: only DHCP, DNS, portal ---
 iptables -A PORTAL_IN -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
 iptables -A PORTAL_IN -p udp --dport 67 -j ACCEPT
+# every DNS request (re)starts the device's DNS_GRACE timer
+iptables -A PORTAL_IN -p udp --dport 53 -j SET --add-set dnsseen src --exist
+iptables -A PORTAL_IN -p tcp --dport 53 -j SET --add-set dnsseen src --exist
 iptables -A PORTAL_IN -p udp --dport 53 -j ACCEPT
 iptables -A PORTAL_IN -p tcp --dport 53 -j ACCEPT
 iptables -A PORTAL_IN -p tcp --dport 8080 -j ACCEPT
@@ -43,6 +54,8 @@ iptables -A PORTAL_FWD -i $LAN -p gre -j DROP
 iptables -A PORTAL_FWD -i $LAN -p esp -j DROP
 iptables -A PORTAL_FWD -i $LAN -p tcp --dport 443 \
   -d 1.1.1.1,1.0.0.1,8.8.8.8,8.8.4.4,9.9.9.9,149.112.112.112,208.67.222.222,208.67.220.220 -j REJECT
+# no DNS request to the portal recently -> no internet until there is one
+iptables -A PORTAL_FWD -i $LAN -m set ! --match-set dnsseen src -j REJECT
 # per-user blocked sites (checked on every packet, so the HTTPS site name is seen)
 iptables -A PORTAL_FWD -i $LAN -j PORTAL_USERS
 iptables -A PORTAL_FWD -i $LAN -m set --match-set authed src -j ACCEPT

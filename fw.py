@@ -25,6 +25,11 @@ def hooks_ok():
     return True
 
 
+def dns_ok(ip):
+    """True if the device asked the portal DNS within DNS_GRACE."""
+    return _run("ipset", "test", "dnsseen", ip).returncode == 0
+
+
 def reapply_base():
     with _lock:
         _run("sh", RULES)

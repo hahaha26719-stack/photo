@@ -145,7 +145,7 @@ Password<input name=password type=password required><button>Sign in</button></fo
 ADMIN = PAGE + """<h2>Admin</h2>
 <form method=post action="/admin/logout"><input type=hidden name=csrf value="{{csrf()}}"><button>Log out</button></form>
 {% if msg %}<p><b>{{msg}}</b></p>{% endif %}
-<h3>Active sessions</h3><table>{% for s in sessions %}<tr><td>{{s.username}}</td><td>{{s.ip}}</td><td>
+<h3>Active sessions</h3><table>{% for s in sessions %}<tr><td>{{s.username}}</td><td>{{s.ip}}</td><td>{{'DNS ok' if s.dns else 'no DNS: internet cut'}}</td><td>
 <form method=post action="/admin/kick"><input type=hidden name=csrf value="{{csrf()}}"><input type=hidden name=ip value="{{s.ip}}"><button>Kick</button></form></td></tr>
 {% else %}<tr><td>none</td></tr>{% endfor %}</table>
 <h3>New user</h3><form method=post action="/admin/user"><input type=hidden name=csrf value="{{csrf()}}">
@@ -231,7 +231,8 @@ def admin():
         return render_template_string(ADMIN_LOGIN)
     with db() as c:
         users = c.execute("SELECT * FROM users ORDER BY username").fetchall()
-        sess = c.execute("SELECT s.ip, u.username FROM sessions s JOIN users u ON u.id=s.user_id").fetchall()
+        sess = [dict(r, dns=fw.dns_ok(r["ip"])) for r in
+                c.execute("SELECT s.ip, u.username FROM sessions s JOIN users u ON u.id=s.user_id")]
     return render_template_string(ADMIN, users=users, sessions=sess, msg=request.args.get("msg"))
 
 
