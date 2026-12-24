@@ -27,7 +27,7 @@ def hooks_ok():
 
 def reapply_base():
     with _lock:
-        _run("bash", RULES)
+        _run("sh", RULES)
 
 
 def _web(chain, *rest):

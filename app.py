@@ -73,8 +73,15 @@ def sync_fw():
 
 
 def neighbors_alive():
-    out = subprocess.run(["ip", "neigh", "show"], capture_output=True, text=True).stdout
-    return {l.split()[0] for l in out.splitlines() if l and "FAILED" not in l}
+    """IPs with a complete ARP entry (works on Debian and OpenWrt, no 'ip' tool needed)."""
+    alive = set()
+    with open("/proc/net/arp") as f:
+        next(f)
+        for line in f:
+            parts = line.split()
+            if len(parts) >= 3 and parts[2] != "0x0":
+                alive.add(parts[0])
+    return alive
 
 
 def enforcer():

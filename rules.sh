@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 # Portal firewall. Only adds its own PORTAL_* chains and only touches guest traffic.
 # Existing rules (Tailscale, nginx, fleetpanel, ssh on eth0) are left alone.
 # LAN = guest WiFi hotspot, WAN = internet uplink.
