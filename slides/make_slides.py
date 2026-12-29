@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Build the sponsor slides from a blank template + data (no hand-made pictures).
+
+    template_blank.jpg   the background (logo, gold frame, leaves), no text
+    sponsors.json        who sponsors what  (made from the spreadsheet with --import)
+    make_slides.py       draws the text onto the template
+
+Slides:
+    day    YYYY-MM-DD.jpg        "Thank You <donor> / for sponsoring <date> / in honor of <honor>."
+    week   week_YYYY-MM-DD.jpg   "Sponsor of the Week / <donor> / Week of ... / <message>"
+    month  month_<Name>_YYYY.jpg "Sponsor of the Month / Month of Kislev / <donor> / <message>"
+
+Usage:
+    python3 make_slides.py --import "Parness Hayom names 2026.ods"   # spreadsheet -> sponsors.json
+    python3 make_slides.py --from 2026-09-01 --to 2027-06-30         # sponsors.json -> out/*.jpg
+    python3 make_slides.py --sample                                  # one of each kind -> out/sample_*.jpg
+
+Needs: Pillow, pyluach (Hebrew months); pandas + odfpy only for --import.
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import sys
+
+from PIL import Image, ImageDraw, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+TEMPLATE = os.path.join(HERE, "template_blank.jpg")
+DATA = os.path.join(HERE, "sponsors.json")
+OUT = os.path.join(HERE, "out")
+
+NAVY = (20, 32, 60)
+GOLD = (176, 138, 62)
+CX = 960
+TEXT_W = 1300                      # widest a line may be (inside the gold frame)
+FONT_DIRS = [os.environ.get("SLIDE_FONT_DIR", ""), "/usr/share/fonts/truetype/liberation2",
+             "/usr/share/fonts/truetype/liberation", "/usr/share/fonts/liberation-serif",
+             os.path.join(HERE, "fonts")]
+
+
+def font(size, bold=False):
+    names = (["LiberationSerif-Bold.ttf"] if bold else []) + ["LiberationSerif-Regular.ttf", "DejaVuSerif.ttf"]
+    for d in FONT_DIRS:
+        for n in names:
+            p = os.path.join(d, n)
+            if d and os.path.exists(p):
+                return ImageFont.truetype(p, size)
+    sys.exit("No serif font found. Install fonts-liberation2, or set SLIDE_FONT_DIR.")
+
+
+# ── drawing ──────────────────────────────────────────────────────────────────
+def wrap(draw, text, f, width):
+    words, lines, cur = text.split(), [], ""
+    for w in words:
+        t = (cur + " " + w).strip()
+        if draw.textlength(t, font=f) <= width or not cur:
+            cur = t
+        else:
+            lines.append(cur)
+            cur = w
+    return lines + ([cur] if cur else [])
+
+
+def block(draw, text, top, bottom, size, min_size=34, bold=False, color=NAVY, max_lines=3):
+    """Draw text centred between top and bottom; shrink and wrap until it fits."""
+    text = " ".join(str(text).split())
+    for s in range(size, min_size - 1, -2):
+        f = font(s, bold)
+        lines = wrap(draw, text, f, TEXT_W)
+        lh = int(s * 1.18)
+        if len(lines) <= max_lines and lh * len(lines) <= bottom - top:
+            break
+    y = top + ((bottom - top) - lh * len(lines)) // 2
+    for ln in lines:
+        w = draw.textlength(ln, font=f)
+        draw.text((CX - w / 2, y), ln, font=f, fill=color)
+        y += lh
+
+
+def new_slide():
+    im = Image.open(TEMPLATE).convert("RGB")
+    return im, ImageDraw.Draw(im)
+
+
+def fmt(d):
+    return f"{d.strftime('%B')} {d.day}, {d.year}"
+
+
+def honor_line(honors):
+    honors = [h.strip().rstrip(".") for h in honors if h and h.strip()]
+    if not honors:
+        return "in honor of this day."
+    joined = honors[0] if len(honors) == 1 else (
+        " and ".join(honors) if len(honors) == 2 else ", ".join(honors[:-1]) + ", and " + honors[-1])
+    first = joined.split()[0].lower()
+    lead = "" if first in ("in", "dedicated", "l'ilui", "lilui") else "in honor of the "
+    return (lead + joined[0].lower() + joined[1:] if lead else joined[0].upper() + joined[1:]) + "."
+
+
+def day_slide(d, donor, honors):
+    im, dr = new_slide()
+    block(dr, f"Thank You {donor}" if donor else "Parness Hayom", 360, 500, 104, bold=False, max_lines=1)
+    block(dr, f"for sponsoring {fmt(d)}", 540, 620, 66, max_lines=1)
+    block(dr, honor_line(honors), 650, 880, 74, max_lines=3)
+    return im
+
+
+def week_slide(start, donor, message):
+    end = start + dt.timedelta(days=6)
+    im, dr = new_slide()
+    block(dr, "Sponsor of the Week", 350, 430, 66, color=GOLD, max_lines=1)
+    block(dr, donor or "", 428, 508, 64, max_lines=1)
+    span = f"{start.strftime('%B')} {start.day} – {end.strftime('%B') + ' ' if end.month != start.month else ''}{end.day}, {end.year}"
+    block(dr, f"Week of {span}", 540, 620, 60, max_lines=1)
+    block(dr, message or "", 650, 880, 70, max_lines=3)
+    return im
+
+
+def month_slide(heb_name, year_label, donor, message):
+    im, dr = new_slide()
+    block(dr, "Sponsor of the Month", 350, 430, 66, color=GOLD, max_lines=1)
+    block(dr, donor or "", 428, 508, 64, max_lines=1)
+    block(dr, f"Month of {heb_name} {year_label}".strip(), 540, 620, 64, max_lines=1)
+    block(dr, message or "", 650, 880, 70, max_lines=3)
+    return im
+
+
+# ── Hebrew months ────────────────────────────────────────────────────────────
+HEB = {"tishrei": "Tishrei", "cheshvan": "Cheshvan", "kislev": "Kislev", "teves": "Teves", "tevet": "Teves",
+       "shvat": "Shvat", "shevat": "Shvat", "adar": "Adar", "adar i": "Adar I", "adar ii": "Adar II",
+       "nissan": "Nissan", "nisan": "Nissan", "iyar": "Iyar", "sivan": "Sivan", "tammuz": "Tammuz",
+       "av": "Av", "elul": "Elul"}
+
+
+def heb_month(d):
+    from pyluach import dates
+    h = dates.GregorianDate(d.year, d.month, d.day).to_heb()
+    name = {"Teves": "Teves", "Teves ": "Teves"}.get(h.month_name(), h.month_name())
+    name = name.replace("Tishrei", "Tishrei").replace("Nisan", "Nissan").replace("Tevet", "Teves").replace("Shevat", "Shvat")
+    return name, h.year
+
+
+# ── data ─────────────────────────────────────────────────────────────────────
+def load():
+    with open(DATA) as f:
+        return json.load(f)
+
+
+def week_for(day, weeks):
+    """weeks: {"MM-DD": {...}} -> the entry whose 7 days (start..start+6) contain day."""
+    for k, v in weeks.items():
+        m, dd = map(int, k.split("-"))
+        for y in (day.year, day.year - 1):
+            try:
+                s = dt.date(y, m, dd)
+            except ValueError:
+                continue
+            if s <= day <= s + dt.timedelta(days=6):
+                return s, v
+    return None, None
+
+
+def build(frm, to):
+    data = load()
+    os.makedirs(OUT, exist_ok=True)
+    days, weeks, months = data.get("days", {}), data.get("weeks", {}), data.get("months", {})
+    made = {"day": 0, "week": 0, "month": 0}
+    done_weeks, done_months = set(), set()
+    d = frm
+    while d <= to:
+        e = days.get(d.strftime("%m-%d"), {})
+        day_slide(d, e.get("donor", ""), e.get("honors", [])).save(f"{OUT}/{d.isoformat()}.jpg", quality=90)
+        made["day"] += 1
+        s, w = week_for(d, weeks)
+        if w and s not in done_weeks:
+            week_slide(s, w.get("donor", ""), w.get("message", "")).save(f"{OUT}/week_{s.isoformat()}.jpg", quality=90)
+            done_weeks.add(s); made["week"] += 1
+        name, hy = heb_month(d)
+        m = months.get(name)
+        if m and (name, hy) not in done_months:
+            month_slide(name, hy, m.get("donor", ""), m.get("message", "")).save(f"{OUT}/month_{name.replace(' ', '')}_{hy}.jpg", quality=90)
+            done_months.add((name, hy)); made["month"] += 1
+        d += dt.timedelta(days=1)
+    print(f"made {made['day']} day, {made['week']} week and {made['month']} month slides in {OUT}")
+
+
+def sample():
+    os.makedirs(OUT, exist_ok=True)
+    day_slide(dt.date(2026, 12, 18), "Mr. and Mrs. Sample Donor", ["Yahrzeit of Sample ben Sample"]).save(f"{OUT}/sample_day.jpg", quality=90)
+    week_slide(dt.date(2026, 12, 6), "Rabbi and Mrs. Sample", "In honor of the sample family").save(f"{OUT}/sample_week.jpg", quality=90)
+    month_slide("Kislev", 5787, "Mr. Sample Sponsor", "In memory of Sample ben Sample").save(f"{OUT}/sample_month.jpg", quality=90)
+    print("made out/sample_day.jpg, out/sample_week.jpg, out/sample_month.jpg")
+
+
+# ── spreadsheet import ───────────────────────────────────────────────────────
+MONTHS = {m.lower(): i for i, m in enumerate(
+    ["january", "february", "march", "april", "may", "june", "july", "august",
+     "september", "october", "november", "december"], 1)}
+MON3 = {k[:3]: v for k, v in MONTHS.items()}
+
+
+def _norm(s):
+    return re.sub(r"[^a-z0-9]", "", str(s).lower())
+
+
+def _md(v):
+    """'Sep 8' / 'April 25' / a date cell -> 'MM-DD'."""
+    if hasattr(v, "month"):
+        return f"{v.month:02d}-{v.day:02d}"
+    m = re.match(r"^\s*([A-Za-z]+)\.?\s+(\d{1,2})", str(v))
+    if m and m.group(1).lower()[:3] in MON3:
+        return f"{MON3[m.group(1).lower()[:3]]:02d}-{int(m.group(2)):02d}"
+    return None
+
+
+def do_import(ods):
+    import pandas as pd
+    x = pd.ExcelFile(ods, engine="odf")
+    names = pd.read_excel(x, sheet_name="Names_organized", header=None)
+    # donor names: newest yearly sheet, matched by the message text
+    yearly = [s for s in x.sheet_names if re.match(r"^\d{4}", s)]
+    newest = max(yearly, key=lambda s: int(s[:4]))
+    cal = pd.read_excel(x, sheet_name=newest, header=None)
+    hdr = [str(h).strip().lower() for h in cal.iloc[0]]
+    col = lambda name: hdr.index(name) if name in hdr else None
+    cl, ct, cf, ch, cm = col("last name"), col("title"), col("first name"), col("her name"), col("message")
+    donors = {}
+    for _, r in cal.iloc[1:].iterrows():
+        msg = r[cm] if cm is not None else None
+        if not isinstance(msg, str) or not msg.strip():
+            continue
+        parts = [r[c] for c in (ct, cf) if c is not None and isinstance(r[c], str) and r[c].strip()]
+        last = r[cl] if cl is not None and isinstance(r[cl], str) else ""
+        donor = " ".join(p.strip() for p in parts + [last.strip()]).strip()
+        if donor:
+            donors[_norm(msg)] = re.sub(r"\s+", " ", donor)
+
+    out = {"months": {}, "weeks": {}, "days": {}}
+    section, cur_month = None, None
+    for _, r in names.iterrows():
+        a, b, c = r[0], r[1], r[2]
+        sa = str(a).strip() if not (isinstance(a, float)) else ""
+        if sa.lower() == "month of":
+            section = "months"; continue
+        if sa.lower() == "week of":
+            section = "weeks"; continue
+        if sa.lower() in MONTHS:
+            section, cur_month = "days", MONTHS[sa.lower()]
+        if section == "months" and sa and isinstance(b, str):
+            name = HEB.get(sa.lower(), sa)
+            out["months"][name] = {"donor": donors.get(_norm(b), ""), "message": b.strip()}
+        elif section == "weeks" and isinstance(b, str):
+            k = _md(a)
+            if k:
+                out["weeks"][k] = {"donor": donors.get(_norm(b), ""), "message": b.strip()}
+        elif section == "days" and cur_month and isinstance(c, str):
+            try:
+                day = int(float(b))
+            except (TypeError, ValueError):
+                continue
+            k = f"{cur_month:02d}-{day:02d}"
+            e = out["days"].setdefault(k, {"donor": "", "honors": []})
+            e["honors"].append(c.strip())
+            if not e["donor"]:
+                e["donor"] = donors.get(_norm(c), "")
+        elif sa and not isinstance(b, str) and section in ("months", "weeks"):
+            section = None if sa.lower() not in MONTHS else section
+    with open(DATA, "w") as f:
+        json.dump(out, f, indent=1, ensure_ascii=False)
+    n_d = sum(1 for v in out["days"].values() if v["donor"])
+    print(f"sponsors.json: {len(out['months'])} months, {len(out['weeks'])} weeks, {len(out['days'])} days "
+          f"(donor names found: {sum(1 for v in out['months'].values() if v['donor'])} months, "
+          f"{sum(1 for v in out['weeks'].values() if v['donor'])} weeks, {n_d} days) from sheets Names_organized + {newest}")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--import", dest="ods")
+    ap.add_argument("--from", dest="frm")
+    ap.add_argument("--to")
+    ap.add_argument("--sample", action="store_true")
+    a = ap.parse_args()
+    if a.ods:
+        do_import(a.ods)
+    if a.sample:
+        sample()
+    if a.frm and a.to:
+        build(dt.date.fromisoformat(a.frm), dt.date.fromisoformat(a.to))
+    if not (a.ods or a.sample or (a.frm and a.to)):
+        ap.print_help()
