@@ -134,9 +134,9 @@ def combined_slide(d, day, week, month):
         return day_slide(d, *day)
     im, dr = new_slide()
     donor, honors = day
-    block(dr, f"Thank You {donor}" if donor else "Parness Hayom", 345, 430, 86, max_lines=1)
-    block(dr, f"for sponsoring {fmt(d)}", 432, 505, 54, max_lines=1)
-    block(dr, honor_line(honors), 528, 640, 58, min_size=30, max_lines=2)
+    block(dr, f"Thank You {donor}" if donor else "Parness Hayom", 338, 422, 82, max_lines=1)
+    block(dr, f"for sponsoring {fmt(d)}", 424, 500, 50, max_lines=1)
+    block(dr, honor_line(honors), 522, 608, 52, min_size=30, max_lines=2)
     cols = []
     if week:
         start, wd, wm = week
@@ -146,17 +146,17 @@ def combined_slide(d, day, week, month):
     if month:
         name, hy, md, mm = month
         cols.append((f"Sponsor of the Month of {name}", md, mm))
-    width = 600 if len(cols) == 2 else 1200
-    centres = [650, 1270] if len(cols) == 2 else [CX]
+    width = 620 if len(cols) == 2 else 1250
+    centres = [640, 1280] if len(cols) == 2 else [CX]
     if len(cols) == 2:   # thin gold line between the columns
-        dr.line([(CX, 680), (CX, 860)], fill=GOLD, width=2)
+        dr.line([(CX, 632), (CX, 862)], fill=GOLD, width=2)
     for (head, who, msg), cx in zip(cols, centres):
-        block(dr, head, 668, 712, 34, min_size=24, color=GOLD, max_lines=1, cx=cx, width=width)
+        block(dr, head, 624, 676, 44, min_size=28, color=GOLD, max_lines=1, cx=cx, width=width)
         if who:
-            block(dr, who, 714, 760, 38, min_size=24, max_lines=1, cx=cx, width=width)
-            block(dr, msg or "", 762, 864, 32, min_size=22, max_lines=3, cx=cx, width=width)
+            block(dr, who, 676, 732, 48, min_size=30, max_lines=1, cx=cx, width=width)
+            block(dr, msg or "", 734, 868, 40, min_size=26, max_lines=3, cx=cx, width=width)
         else:      # no donor name known: the message moves up into that space
-            block(dr, msg or "", 716, 864, 34, min_size=22, max_lines=4, cx=cx, width=width)
+            block(dr, msg or "", 678, 868, 42, min_size=26, max_lines=4, cx=cx, width=width)
     return im
 
 
