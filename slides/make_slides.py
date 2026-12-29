@@ -5,10 +5,9 @@
     sponsors.json        who sponsors what  (made from the spreadsheet with --import)
     make_slides.py       draws the text onto the template
 
-Slides:
-    day    YYYY-MM-DD.jpg        "Thank You <donor> / for sponsoring <date> / in honor of <honor>."
-    week   week_YYYY-MM-DD.jpg   "Sponsor of the Week / <donor> / Week of ... / <message>"
-    month  month_<Name>_YYYY.jpg "Sponsor of the Month / Month of Kislev / <donor> / <message>"
+One slide per date, YYYY-MM-DD.jpg (the frame shows it on that date):
+    top     "Thank You <donor> / for sponsoring <date> / in honor of <honor>."
+    bottom  that day's Sponsor of the Week and Sponsor of the Month, side by side
 
 Usage:
     python3 make_slides.py --import "Parness Hayom names 2026.ods"   # spreadsheet -> sponsors.json
@@ -63,19 +62,19 @@ def wrap(draw, text, f, width):
     return lines + ([cur] if cur else [])
 
 
-def block(draw, text, top, bottom, size, min_size=34, bold=False, color=NAVY, max_lines=3):
+def block(draw, text, top, bottom, size, min_size=34, bold=False, color=NAVY, max_lines=3, cx=CX, width=TEXT_W):
     """Draw text centred between top and bottom; shrink and wrap until it fits."""
     text = " ".join(str(text).split())
     for s in range(size, min_size - 1, -2):
         f = font(s, bold)
-        lines = wrap(draw, text, f, TEXT_W)
+        lines = wrap(draw, text, f, width)
         lh = int(s * 1.18)
         if len(lines) <= max_lines and lh * len(lines) <= bottom - top:
             break
     y = top + ((bottom - top) - lh * len(lines)) // 2
     for ln in lines:
         w = draw.textlength(ln, font=f)
-        draw.text((CX - w / 2, y), ln, font=f, fill=color)
+        draw.text((cx - w / 2, y), ln, font=f, fill=color)
         y += lh
 
 
@@ -127,6 +126,40 @@ def month_slide(heb_name, year_label, donor, message):
     return im
 
 
+def combined_slide(d, day, week, month):
+    """One slide with the day's sponsor on top and the week's and month's sponsors
+    underneath (side by side; one centred if only one; plain day slide if neither).
+    day = (donor, honors); week = (start, donor, message) or None; month = (name, year, donor, message) or None."""
+    if not week and not month:
+        return day_slide(d, *day)
+    im, dr = new_slide()
+    donor, honors = day
+    block(dr, f"Thank You {donor}" if donor else "Parness Hayom", 345, 430, 86, max_lines=1)
+    block(dr, f"for sponsoring {fmt(d)}", 432, 505, 54, max_lines=1)
+    block(dr, honor_line(honors), 528, 640, 58, min_size=30, max_lines=2)
+    cols = []
+    if week:
+        start, wd, wm = week
+        end = start + dt.timedelta(days=6)
+        span = f"{start.strftime('%b')} {start.day} – {end.strftime('%b') + ' ' if end.month != start.month else ''}{end.day}"
+        cols.append((f"Sponsor of the Week ({span})", wd, wm))
+    if month:
+        name, hy, md, mm = month
+        cols.append((f"Sponsor of the Month of {name}", md, mm))
+    width = 600 if len(cols) == 2 else 1200
+    centres = [650, 1270] if len(cols) == 2 else [CX]
+    if len(cols) == 2:   # thin gold line between the columns
+        dr.line([(CX, 680), (CX, 860)], fill=GOLD, width=2)
+    for (head, who, msg), cx in zip(cols, centres):
+        block(dr, head, 668, 712, 34, min_size=24, color=GOLD, max_lines=1, cx=cx, width=width)
+        if who:
+            block(dr, who, 714, 760, 38, min_size=24, max_lines=1, cx=cx, width=width)
+            block(dr, msg or "", 762, 864, 32, min_size=22, max_lines=3, cx=cx, width=width)
+        else:      # no donor name known: the message moves up into that space
+            block(dr, msg or "", 716, 864, 34, min_size=22, max_lines=4, cx=cx, width=width)
+    return im
+
+
 # ── Hebrew months ────────────────────────────────────────────────────────────
 HEB = {"tishrei": "Tishrei", "cheshvan": "Cheshvan", "kislev": "Kislev", "teves": "Teves", "tevet": "Teves",
        "shvat": "Shvat", "shevat": "Shvat", "adar": "Adar", "adar i": "Adar I", "adar ii": "Adar II",
@@ -163,27 +196,24 @@ def week_for(day, weeks):
 
 
 def build(frm, to):
+    """One slide per date (YYYY-MM-DD.jpg) with that day's, week's and month's sponsors."""
     data = load()
     os.makedirs(OUT, exist_ok=True)
     days, weeks, months = data.get("days", {}), data.get("weeks", {}), data.get("months", {})
-    made = {"day": 0, "week": 0, "month": 0}
-    done_weeks, done_months = set(), set()
+    n = with_week = with_month = 0
     d = frm
     while d <= to:
         e = days.get(d.strftime("%m-%d"), {})
-        day_slide(d, e.get("donor", ""), e.get("honors", [])).save(f"{OUT}/{d.isoformat()}.jpg", quality=90)
-        made["day"] += 1
         s, w = week_for(d, weeks)
-        if w and s not in done_weeks:
-            week_slide(s, w.get("donor", ""), w.get("message", "")).save(f"{OUT}/week_{s.isoformat()}.jpg", quality=90)
-            done_weeks.add(s); made["week"] += 1
         name, hy = heb_month(d)
         m = months.get(name)
-        if m and (name, hy) not in done_months:
-            month_slide(name, hy, m.get("donor", ""), m.get("message", "")).save(f"{OUT}/month_{name.replace(' ', '')}_{hy}.jpg", quality=90)
-            done_months.add((name, hy)); made["month"] += 1
+        week = (s, w.get("donor", ""), w.get("message", "")) if w else None
+        month = (name, hy, m.get("donor", ""), m.get("message", "")) if m else None
+        combined_slide(d, (e.get("donor", ""), e.get("honors", [])), week, month).save(
+            f"{OUT}/{d.isoformat()}.jpg", quality=90)
+        n += 1; with_week += bool(week); with_month += bool(month)
         d += dt.timedelta(days=1)
-    print(f"made {made['day']} day, {made['week']} week and {made['month']} month slides in {OUT}")
+    print(f"made {n} slides in {OUT} ({with_week} include a week sponsor, {with_month} a month sponsor)")
 
 
 def sample():
@@ -191,7 +221,10 @@ def sample():
     day_slide(dt.date(2026, 12, 18), "Mr. and Mrs. Sample Donor", ["Yahrzeit of Sample ben Sample"]).save(f"{OUT}/sample_day.jpg", quality=90)
     week_slide(dt.date(2026, 12, 6), "Rabbi and Mrs. Sample", "In honor of the sample family").save(f"{OUT}/sample_week.jpg", quality=90)
     month_slide("Kislev", 5787, "Mr. Sample Sponsor", "In memory of Sample ben Sample").save(f"{OUT}/sample_month.jpg", quality=90)
-    print("made out/sample_day.jpg, out/sample_week.jpg, out/sample_month.jpg")
+    combined_slide(dt.date(2026, 12, 8), ("Mr. and Mrs. Sample Donor", ["Yahrzeit of Sample ben Sample"]),
+                   (dt.date(2026, 12, 6), "Rabbi and Mrs. Sample", "In honor of the sample family"),
+                   ("Kislev", 5787, "Mr. Sample Sponsor", "In memory of Sample ben Sample")).save(f"{OUT}/sample_combined.jpg", quality=90)
+    print("made out/sample_day.jpg, sample_week.jpg, sample_month.jpg, sample_combined.jpg")
 
 
 # ── spreadsheet import ───────────────────────────────────────────────────────
