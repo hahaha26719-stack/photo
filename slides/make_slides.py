@@ -6,8 +6,9 @@
     make_slides.py       draws the text onto the template
 
 One slide per date, YYYY-MM-DD.jpg (the frame shows it on that date):
-    top     "Thank You <donor> / for sponsoring <date> / in honor of <honor>."
-    bottom  that day's Sponsor of the Week and Sponsor of the Month, side by side
+    top     "Parness Hayom / for sponsoring <date> · <Hebrew date> / in honor of <honor>."
+    middle  that day's Sponsor of the Week and Sponsor of the Month (messages only)
+    bottom  the Sponsors of the Year (names), from "year" in sponsors.json
 
 Usage:
     python3 make_slides.py --import "Parness Hayom names 2026.ods"   # spreadsheet -> sponsors.json
@@ -126,37 +127,44 @@ def month_slide(heb_name, year_label, donor, message):
     return im
 
 
-def combined_slide(d, day, week, month):
-    """One slide with the day's sponsor on top and the week's and month's sponsors
-    underneath (side by side; one centred if only one; plain day slide if neither).
-    day = (donor, honors); week = (start, donor, message) or None; month = (name, year, donor, message) or None."""
-    if not week and not month:
-        return day_slide(d, *day)
+def combined_slide(d, day, week, month, year=None):
+    """One slide per date. Top: the day (message only, no donor name) with the English
+    and Hebrew date. Middle: that day's week and month sponsors (message only), side by
+    side, or one centred. Bottom: the yearly sponsors' names, on every slide.
+    day = (donor, honors); week = (start, donor, message) or None;
+    month = (name, year, donor, message) or None; year = {"title":..., "names":[...]} or None."""
     im, dr = new_slide()
-    donor, honors = day
-    block(dr, f"Thank You {donor}" if donor else "Parness Hayom", 338, 422, 82, max_lines=1)
-    block(dr, f"for sponsoring {fmt(d)}", 424, 500, 50, max_lines=1)
-    block(dr, honor_line(honors), 522, 608, 52, min_size=30, max_lines=2)
+    honors = day[1]
     cols = []
     if week:
-        start, wd, wm = week
+        start, _wd, wm = week
         end = start + dt.timedelta(days=6)
         span = f"{start.strftime('%b')} {start.day} – {end.strftime('%b') + ' ' if end.month != start.month else ''}{end.day}"
-        cols.append((f"Sponsor of the Week ({span})", wd, wm))
+        cols.append((f"Sponsor of the Week ({span})", wm))
     if month:
-        name, hy, md, mm = month
-        cols.append((f"Sponsor of the Month of {name}", md, mm))
-    width = 620 if len(cols) == 2 else 1250
-    centres = [640, 1280] if len(cols) == 2 else [CX]
-    if len(cols) == 2:   # thin gold line between the columns
-        dr.line([(CX, 632), (CX, 862)], fill=GOLD, width=2)
-    for (head, who, msg), cx in zip(cols, centres):
-        block(dr, head, 624, 676, 44, min_size=28, color=GOLD, max_lines=1, cx=cx, width=width)
-        if who:
-            block(dr, who, 676, 732, 48, min_size=30, max_lines=1, cx=cx, width=width)
-            block(dr, msg or "", 734, 868, 40, min_size=26, max_lines=3, cx=cx, width=width)
-        else:      # no donor name known: the message moves up into that space
-            block(dr, msg or "", 678, 868, 42, min_size=26, max_lines=4, cx=cx, width=width)
+        name, _hy, _md, mm = month
+        cols.append((f"Sponsor of the Month of {name}", mm))
+    names = [n for n in (year or {}).get("names", []) if n]
+    bottom = 856                                # middle section ends above the gold ornament (~y860)
+
+    block(dr, "Parness Hayom", 334, 422, 90, max_lines=1)
+    block(dr, f"for sponsoring {fmt(d)}  ·  {heb_date(d)}", 424, 506, 56, min_size=36, max_lines=1)
+    if cols:
+        block(dr, honor_line(honors), 520, 616, 66, min_size=34, max_lines=2)
+        width = 620 if len(cols) == 2 else 1250
+        centres = [640, 1280] if len(cols) == 2 else [CX]
+        if len(cols) == 2:   # thin gold line between the columns
+            dr.line([(CX, 630), (CX, bottom - 6)], fill=GOLD, width=2)
+        for (head, msg), cx in zip(cols, centres):
+            block(dr, head, 622, 672, 48, min_size=30, color=GOLD, max_lines=1, cx=cx, width=width)
+            block(dr, msg or "", 674, bottom, 48, min_size=28, max_lines=3, cx=cx, width=width)
+    else:
+        block(dr, honor_line(honors), 528, bottom, 76, min_size=40, max_lines=3)
+    if names:
+        joined = names[0] if len(names) == 1 else " and ".join(names) if len(names) == 2 else ", ".join(names[:-1]) + ", and " + names[-1]
+        # below the gold ornament, between the leaves (left) and the ribbon (right)
+        block(dr, (year or {}).get("title") or "Sponsors of the Year", 950, 986, 36, min_size=26, color=GOLD, max_lines=1, width=960)
+        block(dr, joined, 986, 1032, 40, min_size=24, max_lines=1, width=960)
     return im
 
 
@@ -167,12 +175,21 @@ HEB = {"tishrei": "Tishrei", "cheshvan": "Cheshvan", "kislev": "Kislev", "teves"
        "av": "Av", "elul": "Elul"}
 
 
+HEB_FIX = {"Adar 1": "Adar I", "Adar 2": "Adar II", "Nisan": "Nissan", "Tevet": "Teves",
+           "Shevat": "Shvat", "Tamuz": "Tammuz"}
+
+
 def heb_month(d):
     from pyluach import dates
     h = dates.GregorianDate(d.year, d.month, d.day).to_heb()
-    name = {"Teves": "Teves", "Teves ": "Teves"}.get(h.month_name(), h.month_name())
-    name = name.replace("Tishrei", "Tishrei").replace("Nisan", "Nissan").replace("Tevet", "Teves").replace("Shevat", "Shvat")
-    return name, h.year
+    return HEB_FIX.get(h.month_name(), h.month_name()), h.year
+
+
+def heb_date(d):
+    """'23 Kislev 5787'"""
+    from pyluach import dates
+    h = dates.GregorianDate(d.year, d.month, d.day).to_heb()
+    return f"{h.day} {HEB_FIX.get(h.month_name(), h.month_name())} {h.year}"
 
 
 # ── data ─────────────────────────────────────────────────────────────────────
@@ -209,7 +226,7 @@ def build(frm, to):
         m = months.get(name)
         week = (s, w.get("donor", ""), w.get("message", "")) if w else None
         month = (name, hy, m.get("donor", ""), m.get("message", "")) if m else None
-        combined_slide(d, (e.get("donor", ""), e.get("honors", [])), week, month).save(
+        combined_slide(d, (e.get("donor", ""), e.get("honors", [])), week, month, data.get("year")).save(
             f"{OUT}/{d.isoformat()}.jpg", quality=90)
         n += 1; with_week += bool(week); with_month += bool(month)
         d += dt.timedelta(days=1)
@@ -223,7 +240,8 @@ def sample():
     month_slide("Kislev", 5787, "Mr. Sample Sponsor", "In memory of Sample ben Sample").save(f"{OUT}/sample_month.jpg", quality=90)
     combined_slide(dt.date(2026, 12, 8), ("Mr. and Mrs. Sample Donor", ["Yahrzeit of Sample ben Sample"]),
                    (dt.date(2026, 12, 6), "Rabbi and Mrs. Sample", "In honor of the sample family"),
-                   ("Kislev", 5787, "Mr. Sample Sponsor", "In memory of Sample ben Sample")).save(f"{OUT}/sample_combined.jpg", quality=90)
+                   ("Kislev", 5787, "Mr. Sample Sponsor", "In memory of Sample ben Sample"),
+                   {"names": ["Mr. and Mrs. Sample Yearly", "Mr. and Mrs. Second Sample"]}).save(f"{OUT}/sample_combined.jpg", quality=90)
     print("made out/sample_day.jpg, sample_week.jpg, sample_month.jpg, sample_combined.jpg")
 
 
@@ -300,6 +318,9 @@ def do_import(ods):
                 e["donor"] = donors.get(_norm(c), "")
         elif sa and not isinstance(b, str) and section in ("months", "weeks"):
             section = None if sa.lower() not in MONTHS else section
+    if os.path.exists(DATA):          # keep the yearly sponsors typed in by hand
+        with open(DATA) as f:
+            out["year"] = json.load(f).get("year", {"title": "Sponsors of the Year", "names": []})
     with open(DATA, "w") as f:
         json.dump(out, f, indent=1, ensure_ascii=False)
     n_d = sum(1 for v in out["days"].values() if v["donor"])
