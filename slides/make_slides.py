@@ -6,7 +6,7 @@
     make_slides.py       draws the text onto the template
 
 One slide per date, YYYY-MM-DD.jpg (the frame shows it on that date):
-    top     "Parness Hayom / for sponsoring <date> · <Hebrew date> / in honor of <honor>."
+    top     "Parness Hayom / <date> · <Hebrew date> / in honor of <honor>." and a gold line
     middle  that day's Sponsor of the Week and Sponsor of the Month (messages only)
     bottom  the Sponsors of the Year (names), from "year" in sponsors.json
 
@@ -79,6 +79,20 @@ def block(draw, text, top, bottom, size, min_size=34, bold=False, color=NAVY, ma
         y += lh
 
 
+DIVIDER = os.path.join(HERE, "divider.png")   # the template's thin gold line, as a difference image
+
+
+def divider(im, cy):
+    """Lay the template's thin gold line onto im, centred at height cy."""
+    import numpy as np
+    d = np.asarray(Image.open(DIVIDER).convert("RGB")).astype(float) - 128
+    h, w, _ = d.shape
+    x0, y0 = CX - w // 2, int(cy) - h // 2
+    a = np.asarray(im).astype(float)
+    a[y0:y0 + h, x0:x0 + w] = (a[y0:y0 + h, x0:x0 + w] + d).clip(0, 255)
+    return Image.fromarray(a.astype("uint8"))
+
+
 def new_slide():
     im = Image.open(TEMPLATE).convert("RGB")
     return im, ImageDraw.Draw(im)
@@ -147,19 +161,23 @@ def combined_slide(d, day, week, month, year=None):
     names = [n for n in (year or {}).get("names", []) if n]
     bottom = 856                                # middle section ends above the gold ornament (~y860)
 
-    block(dr, "Parness Hayom", 334, 422, 90, max_lines=1)
-    block(dr, f"for sponsoring {fmt(d)}  ·  {heb_date(d)}", 424, 506, 56, min_size=36, max_lines=1)
+    block(dr, "Parness Hayom", 296, 384, 92, max_lines=1)
+    block(dr, f"{fmt(d)}  ·  {heb_date(d)}", 386, 452, 54, min_size=36, max_lines=1)
     if cols:
-        block(dr, honor_line(honors), 520, 616, 66, min_size=34, max_lines=2)
+        block(dr, honor_line(honors), 456, 566, 68, min_size=36, max_lines=2)
+        line_y = 582
         width = 620 if len(cols) == 2 else 1250
         centres = [640, 1280] if len(cols) == 2 else [CX]
         if len(cols) == 2:   # thin gold line between the columns
-            dr.line([(CX, 630), (CX, bottom - 6)], fill=GOLD, width=2)
+            dr.line([(CX, 606), (CX, bottom - 6)], fill=GOLD, width=2)
         for (head, msg), cx in zip(cols, centres):
-            block(dr, head, 622, 672, 48, min_size=30, color=GOLD, max_lines=1, cx=cx, width=width)
-            block(dr, msg or "", 674, bottom, 48, min_size=28, max_lines=3, cx=cx, width=width)
+            block(dr, head, 598, 652, 50, min_size=30, color=GOLD, max_lines=1, cx=cx, width=width)
+            block(dr, msg or "", 654, bottom, 52, min_size=28, max_lines=3, cx=cx, width=width)
     else:
-        block(dr, honor_line(honors), 528, bottom, 76, min_size=40, max_lines=3)
+        block(dr, honor_line(honors), 470, 640, 78, min_size=40, max_lines=2)
+        line_y = 662
+    im = divider(im, line_y)
+    dr = ImageDraw.Draw(im)
     if names:
         joined = names[0] if len(names) == 1 else " and ".join(names) if len(names) == 2 else ", ".join(names[:-1]) + ", and " + names[-1]
         # below the gold ornament, between the leaves (left) and the ribbon (right)
