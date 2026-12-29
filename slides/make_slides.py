@@ -105,7 +105,7 @@ def fmt(d):
 def honor_line(honors):
     honors = [h.strip().rstrip(".") for h in honors if h and h.strip()]
     if not honors:
-        return "in honor of the Ohr Temimim students"
+        return "in honor of Ohr Temimim students"
     joined = honors[0] if len(honors) == 1 else (
         " and ".join(honors) if len(honors) == 2 else ", ".join(honors[:-1]) + ", and " + honors[-1])
     first = joined.split()[0].lower()
