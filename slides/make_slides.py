@@ -105,12 +105,12 @@ def fmt(d):
 def honor_line(honors):
     honors = [h.strip().rstrip(".") for h in honors if h and h.strip()]
     if not honors:
-        return "in honor of the Ohr Temimim students."
+        return "in honor of the Ohr Temimim students"
     joined = honors[0] if len(honors) == 1 else (
         " and ".join(honors) if len(honors) == 2 else ", ".join(honors[:-1]) + ", and " + honors[-1])
     first = joined.split()[0].lower()
     lead = "" if first in ("in", "dedicated", "l'ilui", "lilui") else "in honor of the "
-    return (lead + joined[0].lower() + joined[1:] if lead else joined[0].upper() + joined[1:]) + "."
+    return lead + joined[0].lower() + joined[1:] if lead else joined[0].upper() + joined[1:]
 
 
 def day_slide(d, donor, honors):

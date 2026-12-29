@@ -99,6 +99,8 @@ xset -dpms        2>/dev/null || true
 LAST_SHOWN=""
 
 TRANSITION_SECONDS=1.4                  # Friday: pop-out, slide, pop-in length (0 = instant switch)
+DAY_LABEL=no                            # weekday label at the bottom of each photo (the new slides
+                                        # already show the date); "yes" turns it back on
 FADER="/opt/slideshow/fader.py"         # fullscreen Friday viewer with the transition (pygame)
 FRAMES_ROOT="/dev/shm/slideshow-frames" # labeled copies live in RAM, not on the SD card
 VIEWER_PID=""
@@ -116,7 +118,7 @@ done
 # "Friday · Picture for Shabbos, December 19".
 render() {
     local out="$FRAMES_ROOT/$(date +%s%N)"
-    "$PY_PIL" - "$1" "$out" "${@:2}" <<'PYRENDER'
+    DAY_LABEL="$DAY_LABEL" "$PY_PIL" - "$1" "$out" "${@:2}" <<'PYRENDER'
 import sys, os, datetime
 from PIL import Image, ImageDraw, ImageFont, ImageStat
 
@@ -147,6 +149,8 @@ def day_name(d):
     return "Shabbos" if d.weekday() == 5 else d.strftime("%A")
 
 def label_for(src):
+    if os.environ.get("DAY_LABEL", "no") != "yes":
+        return None
     base = os.path.splitext(os.path.basename(src))[0]
     try:
         d = datetime.date.fromisoformat(base)
@@ -303,6 +307,7 @@ TEST_DATE_FILE="/opt/slideshow/test_date"   # testing only, see test-friday.sh
 SETTINGS_FILE="/opt/slideshow/settings.conf"
 if [[ -f "$SETTINGS_FILE" ]]; then
     while IFS='=' read -r _k _v; do
+        [[ "$_k" == DAY_LABEL && "$_v" =~ ^(yes|no)$ ]] && { DAY_LABEL="$_v"; continue; }
         [[ "$_v" =~ ^[0-9]+(\.[0-9]+)?$ ]] || continue
         case "$_k" in
             FLIP_SECONDS) FLIP_SECONDS="$_v" ;;

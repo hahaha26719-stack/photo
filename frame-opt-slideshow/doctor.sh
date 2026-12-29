@@ -83,7 +83,7 @@ MUSIC_SVC=/etc/systemd/system/slideshow-music.service
 
 # 1. Out of date? Run the installer (at most once a day per version, so a
 #    failure can't loop). MARK = a string only the newest display.sh contains.
-MARK="framedrop=decoder+vo"
+MARK="DAY_LABEL=no"
 stamp=$DIR/.doctor-updated-${MARK//[^a-z]/}
 outdated=no
 grep -q "$MARK" "$DIR/display.sh" || outdated=yes
