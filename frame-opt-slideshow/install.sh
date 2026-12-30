@@ -76,4 +76,4 @@ systemctl restart "$SERVICE"
 sleep 3
 systemctl is-active --quiet "$SERVICE" && echo "Installed. $SERVICE restarted and running." \
     || { echo "WARNING: $SERVICE is not running. Restore with: cp $backup $DST && systemctl restart $SERVICE"; exit 1; }
-echo "Fridays: Fri/Sat/Sun every 3 seconds with a smooth fade. Day label at the bottom every day (Saturday = Shabbos)."
+echo "Fridays: Fri/Sat/Sun take turns every 3 seconds. Slides are built from /opt/slideshow/slides/sponsors.json when it is installed."
