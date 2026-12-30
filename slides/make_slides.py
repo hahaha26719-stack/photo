@@ -103,15 +103,91 @@ def fmt(d):
     return f"{d.strftime('%B')} {d.day}, {d.year}"
 
 
+_ZW = re.compile(r"[\u200b-\u200f\u2060\ufeff]")
+HONOR_WORDS = ("yahrzeit", "yahrteit", "birthday", "birthdays", "anniversary", "bar", "bas")
+
+
+def clean_honor(t):
+    """'(6 Adar l) — Yahrzeit of X 2/15/86' -> 'Yahrzeit of X'"""
+    t = _ZW.sub("", str(t or ""))
+    if " — " in t:
+        t = t.split(" — ", 1)[1]
+    t = re.sub(r"\s+\d{1,2}/\d{1,2}/\d{2,4}\s*$", "", t)        # a stray birth date at the end
+    t = re.sub(r"^Yahrteit\b", "Yahrzeit", " ".join(t.split()))
+    return t.strip().rstrip(".")
+
+
+def _phrase(h):
+    """-> (group, text): group 'honor' (goes after 'in honor of'), 'memory', or 'own'."""
+    low = h.lower()
+    if low.startswith("in honor of "):
+        return "honor", h[12:]
+    if low.startswith("in memory of "):
+        return "memory", h[13:]
+    if low.split()[0] in HONOR_WORDS:
+        return "honor", "the " + h[0].lower() + h[1:]
+    if low.startswith(("in ", "dedicated", "l'ilui", "lilui")):
+        return "own", h[0].lower() + h[1:]
+    return "honor", h                               # a bare name
+
+
+def _and(items):
+    return items[0] if len(items) == 1 else " and ".join(items) if len(items) == 2 else ", ".join(items[:-1]) + ", and " + items[-1]
+
+
 def honor_line(honors):
-    honors = [h.strip().rstrip(".") for h in honors if h and h.strip()]
-    if not honors:
+    seen, hs = set(), []
+    for h in honors:
+        h = clean_honor(h)
+        if h and h.lower() not in seen:
+            seen.add(h.lower()); hs.append(h)
+    if not hs:
         return "in honor of Ohr Temimim students"
-    joined = honors[0] if len(honors) == 1 else (
-        " and ".join(honors) if len(honors) == 2 else ", ".join(honors[:-1]) + ", and " + honors[-1])
-    first = joined.split()[0].lower()
-    lead = "" if first in ("in", "dedicated", "l'ilui", "lilui") else "in honor of the "
-    return lead + joined[0].lower() + joined[1:] if lead else joined[0].upper() + joined[1:]
+    groups = {"honor": [], "memory": [], "own": []}
+    for h in hs:
+        g, t = _phrase(h)
+        groups[g].append(t)
+    parts = []
+    if groups["honor"]:
+        parts.append("in honor of " + _and(groups["honor"]))
+    if groups["memory"]:
+        parts.append("in memory of " + _and(groups["memory"]))
+    parts += groups["own"]
+    return _and(parts) if len(parts) > 1 else parts[0]
+
+
+def unique_honors(honors):
+    seen, out = set(), []
+    for h in honors:
+        c = clean_honor(h)
+        if c and c.lower() not in seen:
+            seen.add(c.lower()); out.append(h)
+    return out
+
+
+def fits(text, top, bottom, size, min_size, max_lines, width=TEXT_W):
+    """Would block() fit text without overflowing?"""
+    dr = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+    for sz in range(size, min_size - 1, -2):
+        f = font(sz)
+        lines = wrap(dr, " ".join(text.split()), f, width)
+        if len(lines) <= max_lines and int(sz * 1.18) * len(lines) <= bottom - top:
+            return True
+    return False
+
+
+def pages(honors, with_cols):
+    """Split a day's honors into as few slides as needed so each one stays readable."""
+    hs = unique_honors(honors)
+    box = (456, 566, 68, 40, 2) if with_cols else (470, 640, 78, 44, 3)
+    if not hs or fits(honor_line(hs), *box):
+        return [hs]
+    out, cur = [], []
+    for h in hs:
+        if cur and not fits(honor_line(cur + [h]), *box):
+            out.append(cur); cur = []
+        cur.append(h)
+    return out + [cur]
 
 
 def day_slide(d, donor, honors):
@@ -142,7 +218,7 @@ def month_slide(heb_name, year_label, donor, message):
     return im
 
 
-def combined_slide(d, day, week, month, year=None):
+def combined_slide(d, day, week, month, year=None, page=None):
     """One slide per date. Top: the day (message only, no donor name) with the English
     and Hebrew date. Middle: that day's week and month sponsors (message only), side by
     side, or one centred. Bottom: the yearly sponsors' names, on every slide.
@@ -166,7 +242,7 @@ def combined_slide(d, day, week, month, year=None):
     hd = heb_date(d)
     block(dr, f"{fmt(d)}  ·  {hd}" if hd else fmt(d), 386, 452, 54, min_size=36, max_lines=1)
     if cols:
-        block(dr, honor_line(honors), 456, 566, 68, min_size=36, max_lines=2)
+        block(dr, honor_line(honors), 456, 566, 68, min_size=40, max_lines=2)
         line_y = 582
         width = 620 if len(cols) == 2 else 1250
         centres = [640, 1280] if len(cols) == 2 else [CX]
@@ -176,10 +252,12 @@ def combined_slide(d, day, week, month, year=None):
             block(dr, head, 598, 652, 50, min_size=30, color=GOLD, max_lines=1, cx=cx, width=width)
             block(dr, msg or "", 654, bottom, 52, min_size=28, max_lines=3, cx=cx, width=width)
     else:
-        block(dr, honor_line(honors), 470, 640, 78, min_size=40, max_lines=2)
+        block(dr, honor_line(honors), 470, 640, 78, min_size=44, max_lines=3)
         line_y = 662
     im = divider(im, line_y)
     dr = ImageDraw.Draw(im)
+    if page:   # "1 of 2" when a day's honors take more than one slide
+        block(dr, f"{page[0]} of {page[1]}", line_y - 18, line_y + 18, 30, min_size=26, color=GOLD, max_lines=1, cx=1530, width=200)
     if names:
         joined = names[0] if len(names) == 1 else " and ".join(names) if len(names) == 2 else ", ".join(names[:-1]) + ", and " + names[-1]
         # below the gold ornament, between the leaves (left) and the ribbon (right)
@@ -188,15 +266,15 @@ def combined_slide(d, day, week, month, year=None):
     return im
 
 
-# ── Hebrew months ────────────────────────────────────────────────────────────
+# ── Hebrew calendar ──────────────────────────────────────────────────────────
 HEB = {"tishrei": "Tishrei", "cheshvan": "Cheshvan", "kislev": "Kislev", "teves": "Teves", "tevet": "Teves",
        "shvat": "Shvat", "shevat": "Shvat", "adar": "Adar", "adar i": "Adar I", "adar ii": "Adar II",
+       "adar 1": "Adar I", "adar 2": "Adar II", "adar l": "Adar I", "adar ll": "Adar II",
        "nissan": "Nissan", "nisan": "Nissan", "iyar": "Iyar", "sivan": "Sivan", "tammuz": "Tammuz",
-       "av": "Av", "elul": "Elul"}
-
-
+       "tamuz": "Tammuz", "av": "Av", "elul": "Elul"}
 HEB_FIX = {"Adar 1": "Adar I", "Adar 2": "Adar II", "Nisan": "Nissan", "Tevet": "Teves",
            "Shevat": "Shvat", "Tamuz": "Tammuz"}
+NAMED_DAYS = {"lag b'omer": "18 Iyar", "lag baomer": "18 Iyar", "rosh chodesh kislev": "30 Cheshvan"}
 
 
 def _heb(d):
@@ -218,6 +296,42 @@ def heb_date(d):
     return f"{h.day} {HEB_FIX.get(h.month_name(), h.month_name())} {h.year}" if h else ""
 
 
+def heb_keys(d):
+    """The 'day Month' keys that fall on date d, e.g. ['6 Adar I', '6 Adar'] in a leap year.
+    Plain 'Adar' means Adar I in a leap year (as in the 2027 sheet); 'Adar I/II' mean Adar
+    in a regular year. A '30th' that a month doesn't have this year moves to the 1st of
+    the next month."""
+    h = _heb(d)
+    if not h:
+        return []
+    m = HEB_FIX.get(h.month_name(), h.month_name())
+    keys = [f"{h.day} {m}"]
+    if m == "Adar I":
+        keys.append(f"{h.day} Adar")
+    if m == "Adar":
+        keys += [f"{h.day} Adar I", f"{h.day} Adar II"]
+    if h.day == 1:
+        p = _heb(d - dt.timedelta(days=1))
+        if p.day == 29:                       # last month had no 30th this year
+            pm = HEB_FIX.get(p.month_name(), p.month_name())
+            keys.append(f"30 {pm}")
+            if pm == "Adar I":
+                keys.append("30 Adar")
+    return keys
+
+
+def heb_key(text):
+    """'6 Adar l' / '(29 Adar 1)' / '11 shvat' / "Lag B'Omer" -> '6 Adar I' etc., or None."""
+    t = text.strip().strip("()").strip()
+    if t.lower() in NAMED_DAYS:
+        return NAMED_DAYS[t.lower()]
+    m = re.match(r"^(\d{1,2})\s+([A-Za-z]+(?:\s+(?:I{1,2}|l{1,2}|1|2))?)$", t)
+    if not m:
+        return None
+    mon = HEB.get(m.group(2).lower())
+    return f"{int(m.group(1))} {mon}" if mon else None
+
+
 def month_entry(months, name):
     """Sponsor for a Hebrew month; in a leap year "Adar" also covers Adar I and Adar II."""
     if not name:
@@ -231,52 +345,127 @@ def load():
         return json.load(f)
 
 
-def week_for(day, weeks):
-    """weeks: {"MM-DD": {...}} -> the entry whose 7 days (start..start+6) contain day."""
-    for k, v in weeks.items():
-        m, dd = map(int, k.split("-"))
-        for y in (day.year, day.year - 1):
-            try:
-                s = dt.date(y, m, dd)
-            except ValueError:
-                continue
-            if s <= day <= s + dt.timedelta(days=6):
-                return s, v
-    return None, None
+def honors_for(d, data):
+    """Honors for date d, from: this exact date, its Hebrew date (every year), and its
+    English month-day (every year)."""
+    out = []
+    out += data.get("dates", {}).get(d.isoformat(), {}).get("honors", [])
+    for k in heb_keys(d):
+        out += data.get("heb_days", {}).get(k, {}).get("honors", [])
+    out += data.get("days", {}).get(d.strftime("%m-%d"), {}).get("honors", [])
+    return unique_honors(out)
+
+
+def week_for(day, data):
+    """The week sponsor whose 7 days (start..start+6) contain day; the latest start wins.
+    Weeks: 'weeks' keyed YYYY-MM-DD (that year) or MM-DD (every year), 'heb_weeks' keyed
+    by Hebrew date (every year)."""
+    best = None
+    for back in range(7):
+        s = day - dt.timedelta(days=back)
+        cands = [data.get("weeks", {}).get(s.isoformat()), data.get("weeks", {}).get(s.strftime("%m-%d"))]
+        cands += [data.get("heb_weeks", {}).get(k) for k in heb_keys(s)]
+        for w in cands:
+            if w:
+                return s, w                      # nearest start = latest week
+    return best, None
 
 
 def slide_for(d, data):
-    """The combined slide for date d, from the sponsor data."""
-    days, weeks, months = data.get("days", {}), data.get("weeks", {}), data.get("months", {})
-    e = days.get(d.strftime("%m-%d"), {})
-    s, w = week_for(d, weeks)
+    """The slide(s) for date d: one image, or several if the day has many honors."""
+    s, w = week_for(d, data)
     name, hy = heb_month(d)
-    m = month_entry(months, name)
+    m = month_entry(data.get("months", {}), name)
     week = (s, w.get("donor", ""), w.get("message", "")) if w else None
     month = (name, hy, m.get("donor", ""), m.get("message", "")) if m else None
-    return combined_slide(d, (e.get("donor", ""), e.get("honors", [])), week, month, data.get("year")), week, month
+    groups = pages(honors_for(d, data), bool(week or month))
+    ims = [combined_slide(d, ("", g), week, month, data.get("year"),
+                          page=(i + 1, len(groups)) if len(groups) > 1 else None)
+           for i, g in enumerate(groups)]
+    return ims, week, month
 
 
 def build(frm, to):
-    """One slide per date (YYYY-MM-DD.jpg) with that day's, week's and month's sponsors."""
+    """Slides for each date: YYYY-MM-DD.jpg (+ YYYY-MM-DD_2.jpg ... for long days)."""
     data = load()
     os.makedirs(OUT, exist_ok=True)
-    n = with_week = with_month = 0
+    n = with_week = with_month = multi = 0
     d = frm
     while d <= to:
-        im, week, month = slide_for(d, data)
-        im.save(f"{OUT}/{d.isoformat()}.jpg", quality=90)
-        n += 1; with_week += bool(week); with_month += bool(month)
+        ims, week, month = slide_for(d, data)
+        for i, im in enumerate(ims):
+            im.save(f"{OUT}/{d.isoformat()}{'' if i == 0 else f'_{i + 1}'}.jpg", quality=90)
+        n += 1; with_week += bool(week); with_month += bool(month); multi += len(ims) > 1
         d += dt.timedelta(days=1)
-    print(f"made {n} slides in {OUT} ({with_week} include a week sponsor, {with_month} a month sponsor)")
+    print(f"made slides for {n} days in {OUT} ({with_week} with a week sponsor, {with_month} with a month sponsor, {multi} split over 2+ slides)")
 
 
 def one(day, out):
-    """Render one date to out (written atomically, so the frame never shows half a file)."""
-    im, _, _ = slide_for(day, load())
-    tmp = out + ".part.jpg"
-    im.save(tmp, quality=92)
-    os.replace(tmp, out)
+    """Render one date. Writes out (and out_2.jpg, ... for long days), atomically, and
+    prints the file names in order (the frame shows them in turn)."""
+    ims, _, _ = slide_for(day, load())
+    base, ext = os.path.splitext(out)
+    paths = [out] + [f"{base}_{i + 1}{ext}" for i in range(1, len(ims))]
+    for im, p in zip(ims, paths):
+        tmp = p + ".part.jpg"
+        im.save(tmp, quality=92)
+        os.replace(tmp, p)
+    for i in range(len(ims) + 1, 10):                       # pages left over from before
+        old = f"{base}_{i}{ext}"
+        if os.path.exists(old):
+            os.remove(old)
+    print("\n".join(paths))
+
+
+def import_names(txt):
+    """names_YYYY.txt (typed from 'Names Organized') -> sponsors.json, keeping 'year'."""
+    data = load() if os.path.exists(DATA) else {}
+    out = {"months": {}, "weeks": {}, "heb_weeks": {}, "heb_days": {}, "days": {},
+           "dates": {k: v for k, v in data.get("dates", {}).items()},
+           "unassigned": [], "ads": [], "year": data.get("year", {"title": "Sponsors of the Year", "names": []})}
+    # the 2026 English-date entries (Sep-Dec 2026) stay as one-time dates
+    for k, v in data.get("days", {}).items():
+        if re.match(r"^(09|10|11|12)-\d\d$", k) and v.get("honors"):
+            out["dates"].setdefault(f"2026-{k}", {"honors": v["honors"]})
+    unplaced = []
+    for raw in open(txt, encoding="utf-8"):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        kind, rest = line.split(None, 1) if " " in line else (line, "")
+        key, _, text = rest.partition("|")
+        key, text = key.strip(), text.strip()
+        if kind == "month":
+            out["months"][HEB.get(key.lower(), key)] = {"donor": "", "message": text}
+        elif kind == "week":
+            hk = heb_key(key)
+            if hk:
+                out["heb_weeks"][hk] = {"donor": "", "message": text}
+            else:
+                out["weeks"][key[-5:]] = {"donor": "", "message": text}
+        elif kind == "any":
+            out["unassigned"].append(text)
+        elif kind == "ad":
+            out["ads"].append(text)
+        elif kind == "day":
+            label = text.split(" — ", 1)[0] if " — " in text else ""
+            hk = heb_key(label) if label else None
+            if hk:
+                lst = out["heb_days"].setdefault(hk, {"honors": []})["honors"]
+            else:                                  # no Hebrew date: same English date every year
+                lst = out["days"].setdefault(key[5:], {"honors": []})["honors"]
+                if label:
+                    unplaced.append((key, text))
+            h = clean_honor(text)
+            if h.lower() not in [clean_honor(x).lower() for x in lst]:
+                lst.append(h)
+    with open(DATA, "w") as f:
+        json.dump(out, f, indent=1, ensure_ascii=False)
+    print(f"sponsors.json: {len(out['heb_days'])} Hebrew dates, {len(out['days'])} English dates, "
+          f"{len(out['dates'])} one-time dates, {len(out['weeks'])} weeks, {len(out['months'])} months, "
+          f"{len(out['unassigned'])} without a date, {len(out['ads'])} ads")
+    for k, t in unplaced:
+        print("  couldn't read the Hebrew date, kept on the English date:", k, "|", t)
 
 
 def sample():
@@ -378,6 +567,7 @@ def do_import(ods):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--import", dest="ods")
+    ap.add_argument("--names", help="names_YYYY.txt -> sponsors.json")
     ap.add_argument("--from", dest="frm")
     ap.add_argument("--to")
     ap.add_argument("--sample", action="store_true")
@@ -392,9 +582,11 @@ if __name__ == "__main__":
         sys.exit(0)
     if a.ods:
         do_import(a.ods)
+    if a.names:
+        import_names(a.names)
     if a.sample:
         sample()
     if a.frm and a.to:
         build(dt.date.fromisoformat(a.frm), dt.date.fromisoformat(a.to))
-    if not (a.ods or a.sample or (a.frm and a.to) or (a.date and a.out)):
+    if not (a.ods or a.names or a.sample or (a.frm and a.to) or (a.date and a.out)):
         ap.print_help()

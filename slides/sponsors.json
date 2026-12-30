@@ -4,16 +4,12 @@
    "donor": "",
    "message": "In memory of Moshe ben Yitzchak Aryeh"
   },
-  "Kislev": {
-   "donor": "Mr. Jonathan Dandes",
-   "message": "In memory of Sarah Leah bas Hershel and Yerachmiel Leib ben Yaakov Aharon Dandes"
-  },
   "Teves": {
-   "donor": "Mr. and Mrs. Tzvi Gellman",
+   "donor": "",
    "message": "In honor of Mr. and Mrs. Aaron Gellman and in memory of our beloved Grandparents"
   },
   "Shvat": {
-   "donor": "Mr. Todd and Dr. Eve Sullivan",
+   "donor": "",
    "message": "In honor of Fern and Arthur Sisser and Karen and Richard Sullivan, and in memory of our beloved Grandparents"
   },
   "Nissan": {
@@ -29,1018 +25,1119 @@
    "message": "In Memory of Shraga ben Aharon and Chaya Rivkah bas Avraham Abba Glazer"
   },
   "Av": {
-   "donor": "Mr. Jeff Rubin",
+   "donor": "",
    "message": "In memory of Aharon ben Avraham"
   },
   "Elul": {
-   "donor": "Rabbi and Mrs. Avrohom M. Shuman",
+   "donor": "",
    "message": "In honor of Dennis and Sheila Brown, Charlie and Penny Shuman, and in memory of our beloved Grandparents"
   }
  },
  "weeks": {
   "02-05": {
-   "donor": "Mr. Moshe Kelman",
+   "donor": "",
    "message": "Sapphire Care Centers"
   },
-  "04-25": {
-   "donor": "Rabbi and Mrs. Shmuel Shanowitz",
-   "message": "In honor of Eliezer and Leah Lipszyc and in memory of Azriel ben Chaim Yitzchak and Shifra bas Yitzchak Chaim"
-  },
-  "08-02": {
-   "donor": "",
-   "message": "Yahrzeit of Shifra Nicha bas Yitzchak Chaim"
-  },
   "09-08": {
-   "donor": "Rabbi and Mrs. Moshe Heimowitz",
-   "message": "In honor of Young Israel's Mishmar"
-  },
-  "09-11": {
    "donor": "",
-   "message": "Yahrzeit of Yitzchak ben Pinchas HaCohen"
+   "message": "In honor of Young Israel's Mishmar"
   },
   "12-02": {
    "donor": "",
    "message": "In honor of Shmuel and Laurie Rashkin for their special dedication to Ohr Temimim"
-  },
-  "12-06": {
-   "donor": "Mr. and Mrs. Shmuel Rashkin",
-   "message": "In honor of Rabbi Shmuel and Rochel Shanowitz"
   }
  },
- "days": {
-  "01-03": {
+ "heb_weeks": {
+  "19 Av": {
    "donor": "",
-   "honors": [
-    "Yahrzeit of Leah bas Chaim HaLevi Kanel"
-   ]
+   "message": "In memory of Shifra Nicha bas Yitzchak Chaim"
   },
-  "01-05": {
-   "donor": "Rabbi and Mrs. Yisroel Meir Munitz",
-   "honors": [
-    "Birthday of Yehudis Munitz"
-   ]
-  },
-  "01-06": {
-   "donor": "Mitchel Steinhorn",
-   "honors": [
-    "Yahrzeit of Bernard Kushner"
-   ]
-  },
-  "01-07": {
-   "donor": "Rabbi and Mrs. Yehoshua Greenberg",
-   "honors": [
-    "Yahrzeit of Hillel ben Yaakov"
-   ]
-  },
-  "01-08": {
-   "donor": "Rabbi Charles Shalman",
-   "honors": [
-    "Yahrzeit of Yisrael ben Asher Dov",
-    "Yahrzeit of Binyomin Avrohom ben Chaim"
-   ]
-  },
-  "01-16": {
-   "donor": "Mr. and Mrs. Jack Bibas",
-   "honors": [
-    "Birthday of Shoshana Daniels"
-   ]
-  },
-  "01-17": {
+  "29 Elul": {
    "donor": "",
+   "message": "In memory of Yitzchak ben Pinchas Hacohen"
+  },
+  "27 Kislev": {
+   "donor": "",
+   "message": "In honor of Rabbi Shmuel and Rochel Shanowitz"
+  },
+  "8 Iyar": {
+   "donor": "",
+   "message": "In honor of Eliezer and Leah Lipszyc and in memory of Azriel ben Chaim Yitzchak and Shifra bas Yitzchak Chaim Shanowitz"
+  },
+  "30 Cheshvan": {
+   "donor": "",
+   "message": "In memory of Avigdor and Chaya Zyskind"
+  }
+ },
+ "heb_days": {
+  "28 Teves": {
    "honors": [
     "Birthday of Shimon Munitz"
    ]
   },
-  "01-18": {
-   "donor": "",
+  "1 Shvat": {
    "honors": [
-    "Birthday of Michael Paskowitz Amu''sh – “Zeide Michael” to Shayna, Isaac, Sarah, Dov, Zale, Elai and Ari"
+    "Yahrzeit of Asne bas Yaakov",
+    "Yahrzeit of Asne bas Dinah"
    ]
   },
-  "01-19": {
-   "donor": "",
+  "3 Shvat": {
    "honors": [
-    "Yahrzeit of Asne bas Yaakov"
+    "Yahrzeit of Jason Balsom"
    ]
   },
-  "01-26": {
-   "donor": "Rabbi and Mrs. Mendel Polter",
+  "8 Shvat": {
    "honors": [
     "Yahrzeit of Sarah Tzirel bas Alexander",
     "Yahrzeit of Yisrael ben Yehuda"
    ]
   },
-  "01-27": {
-   "donor": "",
+  "9 Shvat": {
    "honors": [
     "Birthday of Devora Schtroks"
    ]
   },
-  "01-29": {
-   "donor": "",
+  "11 Shvat": {
    "honors": [
-    "Yahrzeit of Samuel Balderman",
-    "Yarzeit of Ilya ben Shaina Freida Lvovich"
+    "Yahrzeit of Ilya ben Shaina Freida Lvovich",
+    "Yahrzeit of Samuel Balderman"
    ]
   },
-  "01-31": {
-   "donor": "347.405.1965",
+  "13 Shvat": {
    "honors": [
     "In honor of Rabbi and Mrs. Heshel Greenberg",
     "Birthday of Rabbi Heschel Greenberg"
    ]
   },
-  "02-01": {
-   "donor": "",
+  "14 Shvat": {
    "honors": [
     "Yahrzeit of Rivka bas Zev"
    ]
   },
-  "02-03": {
-   "donor": "",
+  "16 Shvat": {
    "honors": [
     "Birthday of Yaakov Tzvi ben Yitzchak Manis"
    ]
   },
-  "02-04": {
-   "donor": "Dr. and Mrs. Joshua Khavis",
+  "17 Shvat": {
    "honors": [
     "Birthday of Chaya Tsipora bas Uri",
     "Yahrzeit of Aaron ben Yosef",
     "Yahrzeit of Yoseph Chaim ben Moshe"
    ]
   },
-  "02-06": {
-   "donor": "",
+  "19 Shvat": {
    "honors": [
-    "Yahrzeit of Elisheva Bassia bas Meir Zalman"
+    "Yahrzeit of Elisheva Bassia bas Meir Zalman",
+    "Birthday of Moshe Chodorow"
    ]
   },
-  "02-08": {
-   "donor": "",
+  "21 Shvat": {
    "honors": [
     "Yahrzeit of Alta Rivka bas Chaim"
    ]
   },
-  "02-09": {
-   "donor": "",
+  "22 Shvat": {
    "honors": [
     "Yahrzeit of Sara bas Sara"
    ]
   },
-  "02-10": {
-   "donor": "Rabbi and Mrs. Yisrael Gurkow",
+  "23 Shvat": {
    "honors": [
-    "Birthday of Jack Bibas",
     "Anniversary of Yisrael and Chana Gurkow"
    ]
   },
-  "02-14": {
-   "donor": "",
-   "honors": [
-    "In memory of Dr. Linda Brodsky"
-   ]
-  },
-  "02-16": {
-   "donor": "",
+  "29 Shvat": {
    "honors": [
     "Yahrzeit of Elisheva bas Meir Zalman"
    ]
   },
-  "02-17": {
-   "donor": "",
+  "2 Adar": {
    "honors": [
-    "Birthday of Quindazzi Briana Bibas"
+    "Birthday of Rabbi Shmuel Rashkin"
    ]
   },
-  "02-18": {
-   "donor": "",
-   "honors": [
-    "Birthday of Aaron Daniels"
-   ]
-  },
-  "02-19": {
-   "donor": "",
-   "honors": [
-    "Birthday of Rabbi Shmuel Rashkin",
-    "In memory of Jacob (Jack) Goldstein"
-   ]
-  },
-  "02-20": {
-   "donor": "",
-   "honors": [
-    "Yahrzeit of Aharon Tzvi ben Yitzchak"
-   ]
-  },
-  "02-21": {
-   "donor": "Mr. and Mrs. Richard Sullivan",
+  "4 Adar": {
    "honors": [
     "Yahrzeit of Chava Leeba bas Dovid"
    ]
   },
-  "02-22": {
-   "donor": "",
+  "5 Adar": {
    "honors": [
-    "Birthday of Gabriella Eckman",
     "Yahrzeit of Ethel Kushner"
    ]
   },
-  "02-23": {
-   "donor": "",
+  "6 Adar I": {
    "honors": [
     "Yahrzeit of Chana bas Shimon",
     "Birthday of Vlad Kats",
-    "Yahrzeit of Avrohom ben Asher Zelig",
     "Yahrzeit of Yosef Ezra ben Harav Shraga Feivush HaKohen"
    ]
   },
-  "02-24": {
-   "donor": "",
+  "6 Adar": {
+   "honors": [
+    "Yahrzeit of Avrohom ben Asher Zelig"
+   ]
+  },
+  "7 Adar": {
    "honors": [
     "Yahrzeit of Sarah Tzirel bas Hirshel"
    ]
   },
-  "02-26": {
-   "donor": "Mrs. Rubin",
-   "honors": [
-    "In memory of Dianne Schlanger"
-   ]
-  },
-  "02-27": {
-   "donor": "Drs. Joshua Sisser",
-   "honors": [
-    "Birthday of Yossi Gurary",
-    "Birthday of Aaron Sisser"
-   ]
-  },
-  "03-01": {
-   "donor": "",
+  "12 Adar": {
    "honors": [
     "Birthday of Mushky Labkowski"
    ]
   },
-  "03-03": {
-   "donor": "",
+  "14 Adar": {
    "honors": [
     "Yahrzeit of Yitzchok Yehoshua ben Chonia"
    ]
   },
-  "03-04": {
-   "donor": "",
+  "15 Adar": {
    "honors": [
     "Yahrzeit of Avrohom ben Chaim Yehoshua"
    ]
   },
-  "03-05": {
-   "donor": "",
+  "16 Adar I": {
    "honors": [
     "Yahrzeit of Chaim ben Efraim"
    ]
   },
-  "03-06": {
-   "donor": "",
+  "17 Adar": {
    "honors": [
     "Yahrzeit of Miriam bas Nissin Rubenstein"
    ]
   },
-  "03-11": {
-   "donor": "",
+  "22 Adar": {
    "honors": [
     "Yahrzeit of Chava bas Tzvi Aryeh"
    ]
   },
-  "03-17": {
-   "donor": "Rabbi and Mrs. Laizer Labkowski",
+  "28 Adar": {
    "honors": [
     "Birthday of Itty Labkowski"
    ]
   },
-  "03-18": {
-   "donor": "",
+  "29 Adar I": {
    "honors": [
-    "Birthday of Aliyah Yaffa Birkan",
+    "Birthday of Aliyah Yaffa Birkan"
+   ]
+  },
+  "29 Adar": {
+   "honors": [
     "Yahrzeit of Reb Moshe ben Reb Yisroel Eliezer"
    ]
   },
-  "03-25": {
-   "donor": "Rabbi and Mrs. Mendel Munitz",
+  "3 Adar II": {
+   "honors": [
+    "Yahrzeit of Aharon Tzvi ben Yitzchak"
+   ]
+  },
+  "10 Adar II": {
+   "honors": [
+    "Birthday of Yossi Gurary"
+   ]
+  },
+  "13 Adar II": {
+   "honors": [
+    "Yahrzeit of Moshe ben Fanny"
+   ]
+  },
+  "7 Nissan": {
    "honors": [
     "In honor of the birthdays of Rivkah, Chaya and Mushka Munitz"
    ]
   },
-  "03-27": {
-   "donor": "",
+  "9 Nissan": {
    "honors": [
-    "Birthday of Miri Shuman"
+    "Birthday of Miri Shuman",
+    "Yahrzeit of Ze’ev ben R’ Shimon Chodorow"
    ]
   },
-  "03-28": {
-   "donor": "",
+  "10 Nissan": {
    "honors": [
     "Yahrzeit of Yosef ben Tzilya"
    ]
   },
-  "03-29": {
-   "donor": "Rabbi Alex Lazarus-Klein",
+  "12 Nissan": {
    "honors": [
-    "Birthday of Noam Lazarus-Klein"
+    "In honor of the Udelson family",
+    "Birthday of Gishe Chodorow"
    ]
   },
-  "03-30": {
-   "donor": "Dr. Shoshana Udelson",
+  "13 Nissan": {
    "honors": [
-    "In honor of the Udelson family"
+    "Yahrzeit of Bina bas Rus",
+    "Birthday of Chaim Chodorow"
    ]
   },
-  "03-31": {
-   "donor": "",
+  "22 Adar II": {
    "honors": [
-    "Yahrzeit of Bina bas Rus"
+    "Anniversary of Rabbi Levi & Rivky Greenberg"
    ]
   },
-  "04-01": {
-   "donor": "Mr. and Mrs. Dovi Zyskind",
+  "18 Nissan": {
    "honors": [
-    "In honor of Ariella, Atara and Yael Zyskind"
+    "Yahrzeit of Mordechai Shlomo Pinchas Tuvia ben YL\"T Avraham Moshe Peretz",
+    "Yahrzeit of Chaya bas Moshe Chodorow"
    ]
   },
-  "04-05": {
-   "donor": "Rabbi and Mrs. Shimon Kaduri",
-   "honors": [
-    "Yahrzeit of Mordechai Shlomo Pinchas Tuvia ben YL\"T Avraham Moshe Peretz"
-   ]
-  },
-  "04-08": {
-   "donor": "Mr. and Mrs. Lee Fried",
+  "21 Nissan": {
    "honors": [
     "Yahrzeit of Eliezer Shmuel ben Aryeh Leib",
-    "Yahrzeit of Yisrael Yaakov ben Avrohom",
-    "Yahrzeit of Yosef Yitzchak Zaklos ben YL\"T Harav Tzvi Zev"
+    "Yahrzeit of Yosef Yitzchak Zaklos ben YL\"T Harav Tzvi Zev",
+    "Yahrzeit of Yisrael Yaakov ben Avrohom"
    ]
   },
-  "04-11": {
-   "donor": "",
+  "24 Nissan": {
    "honors": [
     "Birthday of Isaac Shuman"
    ]
   },
-  "04-12": {
-   "donor": "",
+  "25 Nissan": {
    "honors": [
     "Yahrzeit of Shraga ben Aharon Abba"
    ]
   },
-  "04-14": {
-   "donor": "Rabbi and Mrs. Sender Cohen",
+  "27 Nissan": {
    "honors": [
     "Yahrzeit of Bracha Devorah Leah bas YL\"T Ben Tzion HaKohen"
    ]
   },
-  "04-15": {
-   "donor": "",
+  "28 Nissan": {
    "honors": [
     "Yahrzeit of Yosef Zev ben Levi Yitzchak"
    ]
   },
-  "04-16": {
-   "donor": "",
-   "honors": [
-    "Birthday of Jack Bibas"
-   ]
-  },
-  "04-17": {
-   "donor": "",
+  "30 Nissan": {
    "honors": [
     "Yahrzeit of Miriam bas Chaninah"
    ]
   },
-  "04-19": {
-   "donor": "",
+  "2 Iyar": {
    "honors": [
     "Birthday of Jeanette Kats",
     "Yahrzeit of Yelka bas Yehoshua"
    ]
   },
-  "04-22": {
-   "donor": "",
-   "honors": [
-    "Birthday of Murray Massry OB”M"
-   ]
-  },
-  "04-25": {
-   "donor": "",
-   "honors": [
-    "Yahrzeit of Mira bas Avrohom Shapiro"
-   ]
-  },
-  "04-28": {
-   "donor": "Mr and Mrs. Steven Sanders",
+  "11 Iyar": {
    "honors": [
     "Yahrzeit of Martin Sanders",
     "Yahrzeit of Shlomo ben David"
    ]
   },
-  "04-29": {
-   "donor": "",
+  "12 Iyar": {
    "honors": [
     "Yahrzeit of Rebbetzin Tziviah Miriam Gurary bas Harav Yitzchak HaKohen"
    ]
   },
-  "04-30": {
-   "donor": "",
+  "13 Iyar": {
    "honors": [
     "In honor of the birthdays of Rabbi Mendel, Aharon Leib and Baila Roza Munitz"
    ]
   },
-  "05-02": {
-   "donor": "",
+  "14 Iyar": {
+   "honors": [
+    "Birthday of Ariel Tauber"
+   ]
+  },
+  "15 Iyar": {
    "honors": [
     "Yahrzeit of Henry Danziger"
    ]
   },
-  "05-03": {
-   "donor": "",
+  "16 Iyar": {
    "honors": [
     "Yahrzeit of Malka Kalfa"
    ]
   },
-  "05-04": {
-   "donor": "",
+  "17 Iyar": {
    "honors": [
     "Birthday of Yaakov Yehudah Munitz"
    ]
   },
-  "05-05": {
-   "donor": "",
+  "18 Iyar": {
    "honors": [
-    "Birthday of Doralice Joy Bibas",
-    "In memory of Miriam bas Israel",
     "In honor of the Shanowitz Family"
    ]
   },
-  "05-13": {
-   "donor": "",
+  "26 Iyar": {
    "honors": [
     "Yahrzeit of Chonia ben Avrohom",
     "Birthday of Sholom DovBer Munitz"
    ]
   },
-  "05-14": {
-   "donor": "Dr Steven Awner",
+  "27 Iyar": {
    "honors": [
     "Yahrzeit of Dina Fiech",
     "Yahrzeit of Yehoshua Mordechai ben YL\"T Ben Tzion HaKohen"
    ]
   },
-  "05-16": {
-   "donor": "",
-   "honors": [
-    "Birthday of Axl Daniels"
-   ]
-  },
-  "05-17": {
-   "donor": "",
+  "1 Sivan": {
    "honors": [
     "Yahrzeit of Yisrael Tzadok ben YL\"T Yechezkel Yonah HaLevi"
    ]
   },
-  "05-19": {
-   "donor": "",
+  "4 Sivan": {
    "honors": [
-    "Birthday of Meira Eckman"
-   ]
-  },
-  "05-20": {
-   "donor": "",
-   "honors": [
-    "Yahrzeit of Avrohom ben Shlomo Shapiro",
     "Birthday of Mushky Gurary"
    ]
   },
-  "05-21": {
-   "donor": "Mr. and Mrs. Stephen Yonaty",
+  "5 Sivan": {
    "honors": [
     "Birthday of Sara Munitz",
     "Birthday of Lila Yonaty"
    ]
   },
-  "05-22": {
-   "donor": "Rabbi and Mrs. Pinchos Young",
+  "6 Sivan": {
    "honors": [
     "Yahrzeit of Devorah Leah Elgarten"
    ]
   },
-  "05-24": {
-   "donor": "",
+  "8 Sivan": {
    "honors": [
     "Yahrzeit of Chana Chaya bas Chaim Moshe Shuman"
    ]
   },
-  "05-25": {
-   "donor": "",
+  "9 Sivan": {
    "honors": [
     "Yahrzeit of Yocheved Miriam bas Reb Shmuel"
    ]
   },
-  "05-26": {
-   "donor": "",
+  "10 Sivan": {
    "honors": [
     "Anniversary of Mendel and Mushky Gurary"
    ]
   },
-  "05-27": {
-   "donor": "contact RG for questions",
-   "honors": [
-    "Birthday of Rozi (Shoshana) Bibas"
-   ]
-  },
-  "05-29": {
-   "donor": "Mrs. Barbarra Marks",
+  "13 Sivan": {
    "honors": [
     "Yahrzeit of Menashe ben Chaim Yitzchak HaLevi Gold",
     "Birthday of Feivel Glazer",
     "Anniversary of Jack & Arlene Goldstein"
    ]
   },
-  "05-31": {
-   "donor": "Mrs. Caroline Weil",
+  "2 Sivan": {
+   "honors": [
+    "Birthday of Yisroel Ze’ev (Velli) Herbst"
+   ]
+  },
+  "15 Sivan": {
    "honors": [
     "Yahrzeit of Werner Bill Weil"
    ]
   },
-  "06-03": {
-   "donor": "",
+  "18 Sivan": {
    "honors": [
-    "Yahrzeit of Yosef ben Moshe Bussu"
+    "Yahrzeit of Yosef ben Moshe"
    ]
   },
-  "06-04": {
-   "donor": "",
-   "honors": [
-    "Birthday of Roy Glazer"
-   ]
-  },
-  "06-08": {
-   "donor": "",
+  "23 Sivan": {
    "honors": [
     "Yahrzeit of Pesha bas Shmuel"
    ]
   },
-  "06-11": {
-   "donor": "",
-   "honors": [
-    "Birthday of Ellie Bibas",
-    "Birthday of Sophie Sisser"
-   ]
-  },
-  "06-16": {
-   "donor": "",
+  "1 Tammuz": {
    "honors": [
     "Birthday of Rivkah Dina Munitz"
    ]
   },
-  "06-17": {
-   "donor": "Mr. and Mrs. Shlomo Birkan",
+  "2 Tammuz": {
    "honors": [
     "Birthday of Yonatan Zemer Gilad Birkan",
+    "Yahrzeit of Carol Davison",
     "Yahrzeit of Shoshana bas Moshe"
    ]
   },
-  "06-18": {
-   "donor": "",
+  "6 Tammuz": {
    "honors": [
-    "Birthday of Rebecca Sisser"
-   ]
-  },
-  "06-21": {
-   "donor": "",
-   "honors": [
-    "Yahrzeit of Matlya bas Yankel Leib Shapiro",
     "Birthday of Leivik Gurary"
    ]
   },
-  "06-26": {
-   "donor": "",
+  "12 Sivan": {
+   "honors": [
+    "Birthday of Chaya Esther Herbst"
+   ]
+  },
+  "11 Tammuz": {
    "honors": [
     "Yahrzeit of Yoel Dovid ben Aryeh Leib",
     "Yahrzeit of Mirta bas Chana"
    ]
   },
-  "06-30": {
-   "donor": "",
+  "15 Tammuz": {
    "honors": [
     "Birthday of Eliana Glazer",
     "Birthday of Michael Glazer"
    ]
   },
-  "07-07": {
-   "donor": "",
+  "19 Tammuz": {
+   "honors": [
+    "Birthday of Roy Glazer"
+   ]
+  },
+  "22 Tammuz": {
    "honors": [
     "Yahrzeit of Shlomo Zalman ben Avrohom Yitzchok HaLevi"
    ]
   },
-  "07-12": {
-   "donor": "",
-   "honors": [
-    "Birthday of Leah Sisser"
-   ]
-  },
-  "07-14": {
-   "donor": "",
+  "29 Tammuz": {
    "honors": [
     "Yahrzeit of Mordechai ben Yehuda"
    ]
   },
-  "07-19": {
-   "donor": "",
+  "5 Av": {
    "honors": [
     "Yahrzeit of Aharon ben Avraham"
    ]
   },
-  "07-21": {
-   "donor": "",
+  "7 Av": {
    "honors": [
     "Yahrzeit of Moshe Yosef ben Shmuel Leib a\"h Merowitz",
-    "Yahrzeit of Boruch ben Chaim Moshe Aliotz\nYahrzeit of Yitzchak ben Chaim Moshe Aliotz\nYahrzeit of Meir ben Chaim Moshe Aliotz\nYahrzeit of Yiddel ben Chaim Moshe Aliotz"
+    "Yahrzeit of Boruch ben Chaim Moshe Aliotz",
+    "Yahrzeit of Yitzchak ben Chaim Moshe Aliotz",
+    "Yahrzeit of Meir ben Chaim Moshe Aliotz",
+    "Yahrzeit of Yiddel ben Chaim Moshe Aliotz"
    ]
   },
-  "07-25": {
-   "donor": "",
+  "11 Av": {
    "honors": [
-    "Yahrzeit of E. Leonard Steinhorn"
+    "Yahrzeit of Eliyahu ben Yaacov",
+    "Yahrzeit of E. Leonard Steinhorn",
+    "Birthday of Moshe Tauber"
    ]
   },
-  "07-27": {
-   "donor": "",
+  "27 Tammuz": {
+   "honors": [
+    "Birthday of Noach Herbst"
+   ]
+  },
+  "13 Av": {
    "honors": [
     "Yahrzeit of Rivkah Dina bas Zev Volf"
    ]
   },
-  "07-28": {
-   "donor": "",
+  "14 Av": {
    "honors": [
     "Yahrzeit of Yitzchak Dov Ber ben Dovid Brown"
    ]
   },
-  "07-30": {
-   "donor": "",
+  "16 Av": {
    "honors": [
     "Yahrzeit of Latife bas Leah"
    ]
   },
-  "08-02": {
-   "donor": "",
+  "19 Av": {
    "honors": [
-    "Birthday of Alivia Daniels",
-    "Yahrteit of Shifra Nicha bas Yitzchak Chaim"
+    "Yahrzeit of Shifra Shanowitz",
+    "Yahrzeit of Shifra Nicha bas Yitzchak Chaim"
    ]
   },
-  "08-04": {
-   "donor": "",
+  "27 Av": {
    "honors": [
-    "Birthday of Perel Chaya Eckman"
-   ]
-  },
-  "08-05": {
-   "donor": "",
-   "honors": [
-    "Yahrzeit of Ely Bibas - Eliyahu ben Yaacov"
-   ]
-  },
-  "08-10": {
-   "donor": "",
-   "honors": [
-    "Birthday of Eitan Eckman",
     "Birthday of Goldie Shuman"
    ]
   },
-  "08-11": {
-   "donor": "",
+  "28 Av": {
    "honors": [
     "Yahrzeit of Sprinsa Gittel bas Pittel"
    ]
   },
-  "08-15": {
-   "donor": "",
-   "honors": [
-    "Birthday of Murray Bibas"
-   ]
-  },
-  "08-17": {
-   "donor": "",
+  "4 Elul": {
    "honors": [
     "Yahrzeit of Faiga Leah bas Lev Bier Yonah"
    ]
   },
-  "08-19": {
-   "donor": "Mr. Moshe Rothman",
+  "6 Elul": {
    "honors": [
     "Birthday of Laurie Rashkin"
    ]
   },
-  "08-20": {
-   "donor": "",
+  "7 Elul": {
    "honors": [
     "Birthday of Talia Yonaty"
    ]
   },
-  "09-01": {
-   "donor": "",
+  "12 Elul": {
    "honors": [
-    "Yahrzeit of Fayga bas Yaakov Brown",
-    "Birthday of Jack Bibas"
+    "Birthday of Shifra Nicha Schtroks"
    ]
   },
-  "09-02": {
-   "donor": "Mr. and Mrs. Nissim Berg",
+  "19 Elul": {
    "honors": [
-    "Yahrzeit of Leah bas Michla",
-    "Birthday of Esther Bibas"
+    "Yahrzeit of Fayga bas Yaakov Brown"
    ]
   },
-  "09-03": {
-   "donor": "",
+  "20 Elul": {
+   "honors": [
+    "Yahrzeit of Leah bas Michla"
+   ]
+  },
+  "21 Elul": {
    "honors": [
     "Yahrzeit of Yehoshua Dov ben Reuven"
    ]
   },
-  "09-04": {
-   "donor": "",
+  "22 Elul": {
    "honors": [
-    "Birthday of Mendel Gurary",
-    "Yahrzeit of Sima bas Aryeh"
+    "Yahrzeit of Sima bas Aryeh",
+    "Birthday of Mendel Gurary"
    ]
   },
-  "09-05": {
-   "donor": "",
+  "23 Elul": {
    "honors": [
     "Yahrzeit of Aryeh Yehuda ben Avrohom Yitzchok"
    ]
   },
-  "09-06": {
-   "donor": "",
+  "24 Elul": {
    "honors": [
-    "Yahrzeit of Edith Steinhorn",
-    "Birthday of Elie Dwek"
+    "Yahrzeit of Edith Steinhorn"
    ]
   },
-  "09-09": {
-   "donor": "",
+  "27 Elul": {
    "honors": [
     "Yahrzeit of Chana Galina bas Shimon"
    ]
   },
-  "09-10": {
-   "donor": "",
+  "28 Elul": {
    "honors": [
     "Yahrzeit of Leah bas Malka"
    ]
   },
-  "09-11": {
-   "donor": "",
+  "29 Elul": {
    "honors": [
     "Birthday of Mrs. Leah Greenberg"
    ]
   },
-  "09-13": {
-   "donor": "",
+  "2 Tishrei": {
    "honors": [
-    "Bar Mitzvah of Yisrolik Labkowski"
+    "Birthday of Yisrolik Labkowski"
    ]
   },
-  "09-15": {
-   "donor": "",
+  "4 Tishrei": {
    "honors": [
-    "Birthday of Peretz Shuman"
+    "Birthday of Peretz Shuman",
+    "Birthday of Levi Chodorow"
    ]
   },
-  "09-20": {
-   "donor": "",
+  "9 Tishrei": {
    "honors": [
     "Yahrzeit of Peretz ben Gedalia Shuman"
    ]
   },
-  "09-21": {
-   "donor": "Shatkin",
-   "honors": [
-    "Anniversary of Sam and Joni Shatkin"
-   ]
-  },
-  "09-22": {
-   "donor": "",
+  "11 Tishrei": {
    "honors": [
     "Yahrzeit of Yitzchok Mordechai ben Avrohom"
    ]
   },
-  "10-04": {
-   "donor": "",
+  "23 Tishrei": {
    "honors": [
     "Yahrzeit of Avrohom ben Shmuel Rubenstein"
    ]
   },
-  "10-08": {
-   "donor": "",
+  "27 Tishrei": {
    "honors": [
     "Yahrzeit of Shlomo ben Yaakov"
    ]
   },
-  "10-09": {
-   "donor": "",
+  "15 Elul": {
+   "honors": [
+    "In memory of Mollie Moses Smith"
+   ]
+  },
+  "28 Tishrei": {
    "honors": [
     "Anniversary of Avrohom Meir and Chaya Shuman"
    ]
   },
-  "10-12": {
-   "donor": "",
+  "1 Cheshvan": {
    "honors": [
     "Yahrzeit of Raphael ben Tzvi Kanel"
    ]
   },
-  "10-13": {
-   "donor": "",
+  "2 Cheshvan": {
    "honors": [
-    "Yahrzeit of Esther Massry"
+    "Yahrzeit of Esther Massry",
+    "Birthday of Aron Eliezer (Ari) Herbst"
    ]
   },
-  "10-15": {
-   "donor": "Mr. Roy Glazer",
+  "4 Cheshvan": {
    "honors": [
     "Yahrzeit of Chaya Rivkah bas Avraham",
     "Yahrzeit of Hinda bas Yerucham Fishel"
    ]
   },
-  "10-16": {
-   "donor": "Rabbi and Mrs. Menachem Shanowitz",
+  "5 Cheshvan": {
    "honors": [
     "Yahrzeit of Moshe HaLevi ben Yisroel Dovid HaLevi",
     "Yahrzeit of Perel bas Avrohom"
    ]
   },
-  "10-17": {
-   "donor": "",
+  "6 Cheshvan": {
    "honors": [
     "Yahrzeit of Joseph Marciano Z”L"
    ]
   },
-  "10-20": {
-   "donor": "",
+  "9 Cheshvan": {
    "honors": [
-    "Yahrzeit of Hinda Dina bas Mordechai"
+    "Yahrzeit of Hinda Dina bas Mordechai",
+    "Birthday of Blume Chodorow"
    ]
   },
-  "10-22": {
-   "donor": "Schanowitz",
+  "11 Cheshvan": {
    "honors": [
     "Yahrzeit of Azriel ben Chaim Yitzchak"
    ]
   },
-  "10-25": {
-   "donor": "",
+  "14 Cheshvan": {
    "honors": [
     "Birthday of Mendel Shuman"
    ]
   },
-  "10-27": {
-   "donor": "Mr. Marc and Dr. Shira Brown",
+  "16 Cheshvan": {
    "honors": [
     "Yahrzeit of Dovid Gershon ben Volf",
     "Yahrzeit of Moshe ben Yitzchak Aryeh",
     "Yahrzeit of Moshe ben Yosef"
    ]
   },
-  "10-28": {
-   "donor": "",
+  "17 Cheshvan": {
    "honors": [
     "Yahrzeit of Perel bas Mordechai"
    ]
   },
-  "10-29": {
-   "donor": "",
+  "18 Cheshvan": {
    "honors": [
     "Birthday of Rivky Gurary"
    ]
   },
-  "10-30": {
-   "donor": "Mr. and Mrs. Eli Wallen",
+  "19 Cheshvan": {
    "honors": [
     "Yahrzeit of Yospa Sheindel bas Yisroel",
-    "Yahrzeit of Chana bas Michoel Shatkin"
+    "Yahrzeit of Chana bas Michoel Shatkin",
+    "Chaya Miriam bas Etta Devorah"
    ]
   },
-  "11-01": {
-   "donor": "",
-   "honors": [
-    "In memory of Viktor Shapiro"
-   ]
-  },
-  "11-02": {
-   "donor": "",
+  "22 Cheshvan": {
    "honors": [
     "Yahrzeit of Chaim Shmuel ben Herschel Volf HaKohen"
    ]
   },
-  "11-04": {
-   "donor": "",
+  "24 Cheshvan": {
    "honors": [
     "Yahrzeit of Faiga bas Yaakov"
    ]
   },
-  "11-11": {
-   "donor": "",
+  "29 Cheshvan": {
+   "honors": [
+    "Birthday of Rochel Tauber"
+   ]
+  },
+  "1 Kislev": {
    "honors": [
     "Yahrzeit of Morris Massry"
    ]
   },
-  "11-13": {
-   "donor": "Rabbi and Mrs. Moshe Karp",
+  "3 Kislev": {
    "honors": [
     "Anniversary of Aharon and Shifra Gellman",
     "Yahrzeit of Rabbi Shimon ben Yissochor Eliyohu",
     "Yahrzeit of Monya ben Aharon"
    ]
   },
-  "11-20": {
-   "donor": "",
+  "10 Kislev": {
    "honors": [
     "Birthday of Nosson Labkowski"
    ]
   },
-  "11-22": {
-   "donor": "",
+  "13 Kislev": {
+   "honors": [
+    "Yahrzeit of Yaakov ben Chaya Hinda"
+   ]
+  },
+  "14 Kislev": {
+   "honors": [
+    "Yahrzeit of Yaakov ben Dov Ber"
+   ]
+  },
+  "20 Kislev": {
+   "honors": [
+    "Yahrzeit of Lola Danziger",
+    "Yahrzeit of Rachel Sabbah"
+   ]
+  },
+  "21 Kislev": {
+   "honors": [
+    "Yahrzeit of Joseph Sales, Yosef ben Zvi, father of Deborah Bokobza"
+   ]
+  },
+  "25 Kislev": {
+   "honors": [
+    "Birthdays of Asher and Ariella Yonaty"
+   ]
+  },
+  "27 Kislev": {
+   "honors": [
+    "Yahrzeit of Chayim Yitzchok ben Eliyohu Michoel"
+   ]
+  },
+  "29 Kislev": {
+   "honors": [
+    "Yahrzeit of Gussie bas Itzik Tevye Aliotz"
+   ]
+  },
+  "30 Kislev": {
+   "honors": [
+    "Yahrzeit of Mordechai Levi ben Eliyahu"
+   ]
+  },
+  "2 Teves": {
+   "honors": [
+    "Yahrzeit of Feiga bas Dovid"
+   ]
+  },
+  "9 Teves": {
+   "honors": [
+    "Yahrzeit of Aron Leib ben David HaKohen"
+   ]
+  },
+  "10 Teves": {
+   "honors": [
+    "Yahrzeit of Chaim Moshe ben Chana Mirtze Aliotz"
+   ]
+  },
+  "14 Teves": {
+   "honors": [
+    "Yahrzeit of Leah bas Chaim HaLevi Kanel",
+    "Yahrzeit of Yehoshua ben Chaim Kalman"
+   ]
+  },
+  "15 Teves": {
+   "honors": [
+    "Birthday of Yehudis Munitz"
+   ]
+  },
+  "17 Teves": {
+   "honors": [
+    "Yahrzeit of Yisrael ben Asher Dov",
+    "Yahrzeit of Bernard Kushner"
+   ]
+  },
+  "18 Teves": {
+   "honors": [
+    "Yahrzeit of Hillel ben Yaakov"
+   ]
+  },
+  "19 Teves": {
+   "honors": [
+    "Yahrzeit of Binyomin Avrohom ben Chaim"
+   ]
+  },
+  "9 Kislev": {
+   "honors": [
+    "In memory of Frances F. Spokane"
+   ]
+  }
+ },
+ "days": {
+  "02-14": {
+   "honors": [
+    "In memory of Dr. Linda Brodsky"
+   ]
+  },
+  "02-18": {
+   "honors": [
+    "Birthday of Aaron Daniels"
+   ]
+  },
+  "02-22": {
+   "honors": [
+    "Birthday of Gabriella Eckman"
+   ]
+  },
+  "08-15": {
+   "honors": [
+    "Birthday of Murray Bibas"
+   ]
+  },
+  "12-09": {
+   "honors": [
+    "Birthday of Esther Massry"
+   ]
+  },
+  "12-12": {
+   "honors": [
+    "Birthday of Alaia Daniels"
+   ]
+  },
+  "12-13": {
+   "honors": [
+    "In memory of Arlene Carrel Goldstein"
+   ]
+  }
+ },
+ "dates": {
+  "2026-09-01": {
+   "honors": [
+    "Yahrzeit of Fayga bas Yaakov Brown",
+    "Birthday of Jack Bibas"
+   ]
+  },
+  "2026-09-02": {
+   "honors": [
+    "Yahrzeit of Leah bas Michla",
+    "Birthday of Esther Bibas"
+   ]
+  },
+  "2026-09-03": {
+   "honors": [
+    "Yahrzeit of Yehoshua Dov ben Reuven"
+   ]
+  },
+  "2026-09-04": {
+   "honors": [
+    "Birthday of Mendel Gurary",
+    "Yahrzeit of Sima bas Aryeh"
+   ]
+  },
+  "2026-09-05": {
+   "honors": [
+    "Yahrzeit of Aryeh Yehuda ben Avrohom Yitzchok"
+   ]
+  },
+  "2026-09-06": {
+   "honors": [
+    "Yahrzeit of Edith Steinhorn",
+    "Birthday of Elie Dwek"
+   ]
+  },
+  "2026-09-09": {
+   "honors": [
+    "Yahrzeit of Chana Galina bas Shimon"
+   ]
+  },
+  "2026-09-10": {
+   "honors": [
+    "Yahrzeit of Leah bas Malka"
+   ]
+  },
+  "2026-09-11": {
+   "honors": [
+    "Birthday of Mrs. Leah Greenberg"
+   ]
+  },
+  "2026-09-13": {
+   "honors": [
+    "Bar Mitzvah of Yisrolik Labkowski"
+   ]
+  },
+  "2026-09-15": {
+   "honors": [
+    "Birthday of Peretz Shuman"
+   ]
+  },
+  "2026-09-20": {
+   "honors": [
+    "Yahrzeit of Peretz ben Gedalia Shuman"
+   ]
+  },
+  "2026-09-21": {
+   "honors": [
+    "Anniversary of Sam and Joni Shatkin"
+   ]
+  },
+  "2026-09-22": {
+   "honors": [
+    "Yahrzeit of Yitzchok Mordechai ben Avrohom"
+   ]
+  },
+  "2026-10-04": {
+   "honors": [
+    "Yahrzeit of Avrohom ben Shmuel Rubenstein"
+   ]
+  },
+  "2026-10-08": {
+   "honors": [
+    "Yahrzeit of Shlomo ben Yaakov"
+   ]
+  },
+  "2026-10-09": {
+   "honors": [
+    "Anniversary of Avrohom Meir and Chaya Shuman"
+   ]
+  },
+  "2026-10-12": {
+   "honors": [
+    "Yahrzeit of Raphael ben Tzvi Kanel"
+   ]
+  },
+  "2026-10-13": {
+   "honors": [
+    "Yahrzeit of Esther Massry"
+   ]
+  },
+  "2026-10-15": {
+   "honors": [
+    "Yahrzeit of Chaya Rivkah bas Avraham",
+    "Yahrzeit of Hinda bas Yerucham Fishel"
+   ]
+  },
+  "2026-10-16": {
+   "honors": [
+    "Yahrzeit of Moshe HaLevi ben Yisroel Dovid HaLevi",
+    "Yahrzeit of Perel bas Avrohom"
+   ]
+  },
+  "2026-10-17": {
+   "honors": [
+    "Yahrzeit of Joseph Marciano Z”L"
+   ]
+  },
+  "2026-10-20": {
+   "honors": [
+    "Yahrzeit of Hinda Dina bas Mordechai"
+   ]
+  },
+  "2026-10-22": {
+   "honors": [
+    "Yahrzeit of Azriel ben Chaim Yitzchak"
+   ]
+  },
+  "2026-10-25": {
+   "honors": [
+    "Birthday of Mendel Shuman"
+   ]
+  },
+  "2026-10-27": {
+   "honors": [
+    "Yahrzeit of Dovid Gershon ben Volf",
+    "Yahrzeit of Moshe ben Yitzchak Aryeh",
+    "Yahrzeit of Moshe ben Yosef"
+   ]
+  },
+  "2026-10-28": {
+   "honors": [
+    "Yahrzeit of Perel bas Mordechai"
+   ]
+  },
+  "2026-10-29": {
+   "honors": [
+    "Birthday of Rivky Gurary"
+   ]
+  },
+  "2026-10-30": {
+   "honors": [
+    "Yahrzeit of Yospa Sheindel bas Yisroel",
+    "Yahrzeit of Chana bas Michoel Shatkin"
+   ]
+  },
+  "2026-11-01": {
+   "honors": [
+    "In memory of Viktor Shapiro"
+   ]
+  },
+  "2026-11-02": {
+   "honors": [
+    "Yahrzeit of Chaim Shmuel ben Herschel Volf HaKohen"
+   ]
+  },
+  "2026-11-04": {
+   "honors": [
+    "Yahrzeit of Faiga bas Yaakov"
+   ]
+  },
+  "2026-11-11": {
+   "honors": [
+    "Yahrzeit of Morris Massry"
+   ]
+  },
+  "2026-11-13": {
+   "honors": [
+    "Anniversary of Aharon and Shifra Gellman",
+    "Yahrzeit of Rabbi Shimon ben Yissochor Eliyohu",
+    "Yahrzeit of Monya ben Aharon"
+   ]
+  },
+  "2026-11-20": {
+   "honors": [
+    "Birthday of Nosson Labkowski"
+   ]
+  },
+  "2026-11-22": {
    "honors": [
     "Birthday of Adiel Bibas"
    ]
   },
-  "11-23": {
-   "donor": "",
+  "2026-11-23": {
    "honors": [
     "Birthday of Lisa Bibas",
     "Yahrzeit of Yaakov ben Chaya Hinda"
    ]
   },
-  "11-24": {
-   "donor": "",
+  "2026-11-24": {
    "honors": [
     "Yahrzeit of Yaakov ben Dov Ber"
    ]
   },
-  "11-30": {
-   "donor": "Dr. and Mrs. Mark Danziger",
+  "2026-11-30": {
    "honors": [
     "Yahrzeit of Lola Danziger"
    ]
   },
-  "12-01": {
-   "donor": "Mr. and Mrs. Ely Bokobza",
+  "2026-12-01": {
    "honors": [
     "Yahrzeit of Joseph ben Tzvi Sales"
    ]
   },
-  "12-05": {
-   "donor": "",
+  "2026-12-05": {
    "honors": [
     "Birthdays of Asher and Ariella Yonaty"
    ]
   },
-  "12-07": {
-   "donor": "",
+  "2026-12-07": {
    "honors": [
     "Yahrzeit of Chayim Yitzchok ben Eliyohu Michoel"
    ]
   },
-  "12-09": {
-   "donor": "",
+  "2026-12-09": {
    "honors": [
     "Birthday of Esther Massry",
     "Yahrzeit of Gussie bas Itzik Tevye Aliotz"
    ]
   },
-  "12-10": {
-   "donor": "",
+  "2026-12-10": {
    "honors": [
     "Yahrzeit of ⁠Mordechai Levi ben Eliyahu"
    ]
   },
-  "12-12": {
-   "donor": "",
+  "2026-12-12": {
    "honors": [
     "Birthday of Alaia Daniels",
     "Yahrzeit of Feiga bas Dovid"
    ]
   },
-  "12-13": {
-   "donor": "Mrs. Ellen Goldstein",
+  "2026-12-13": {
    "honors": [
     "In memory of Arlene Carrel Goldstein"
    ]
   },
-  "12-20": {
-   "donor": "",
+  "2026-12-20": {
    "honors": [
     "Yahrzeit of Chaim Moshe ben Chana Mirtze Aliotz"
    ]
   }
  },
+ "unassigned": [
+  "In appreciation of Dr. Ken Brooks",
+  "Birthday of Michael Wise",
+  "In honor of our grandchildren Peretz, Mendel, Isaac, Miri and Goldie Shuman and Lea, Nava and Aura Brown and Chezy Brown",
+  "Birthday of Shira bat Bayla",
+  "In honor of the Levy children",
+  "Yahrzeit of Israel Sender ben Israel Sender"
+ ],
+ "ads": [
+  "Steven Sanders, CPA"
+ ],
  "year": {
   "title": "Sponsors of the Year",
   "names": [

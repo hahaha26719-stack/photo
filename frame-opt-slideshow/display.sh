@@ -19,6 +19,7 @@ IMG_DIR="/opt/slideshow/images"
 BLACK_IMG="/opt/slideshow/black.png"
 TEST_IMG="/opt/slideshow/test.png"
 FLIP_SECONDS=3    # Friday: seconds each photo stays up
+PAGE_SECONDS=8    # other days: seconds each slide stays up when a day's names need 2+ slides
 
 export DISPLAY=:0
 # mpv/SDL want a private per-user runtime folder (silences "XDG_RUNTIME_DIR is invalid")
@@ -246,11 +247,11 @@ show() {
 
     if (( ${#pics[@]} == 1 )); then
         start_viewer feh_cmd "${pics[0]}"
-    elif fader_ok && start_viewer /usr/bin/python3 "$FADER" "$FLIP_SECONDS" "$TRANSITION_SECONDS" "${pics[@]}"; then
+    elif fader_ok && start_viewer /usr/bin/python3 "$FADER" "${HOLD:-$FLIP_SECONDS}" "$TRANSITION_SECONDS" "${pics[@]}"; then
         :
     else
         echo "[display] Friday viewer unavailable; plain flip"
-        start_viewer feh_cmd --slideshow-delay "$FLIP_SECONDS" "${pics[@]}"
+        start_viewer feh_cmd --slideshow-delay "${HOLD:-$FLIP_SECONDS}" "${pics[@]}"
     fi
 
     # drop labeled copies from earlier days (the viewer has today's loaded)
@@ -326,15 +327,16 @@ built_slide() {
     fi
     if [[ ! -f "$out" ]]; then
         mkdir -p "$SLIDES_CACHE"
-        if ! nice -n 5 "$SLIDE_PY" "$SLIDES_DIR/make_slides.py" --date "$d" --out "$out" 2>>/var/log/slideshow/display-error.log; then
+        if ! nice -n 5 "$SLIDE_PY" "$SLIDES_DIR/make_slides.py" --date "$d" --out "$out" >/dev/null 2>>/var/log/slideshow/display-error.log; then
             echo "[display] couldn't build the slide for $d; using the saved picture" >&2
             return 0
         fi
         echo "[display] built slide for $d" >&2
-        # keep the cache small: drop slides for dates before yesterday
-        find "$SLIDES_CACHE" -name '????-??-??.jpg' ! -newermt "$(date -d '2 days ago' +%F)" -delete 2>/dev/null
+        # keep the cache small: drop slides built more than 2 days ago
+        find "$SLIDES_CACHE" -name '????-??-??*.jpg' ! -newermt "$(date -d '2 days ago' +%F)" -delete 2>/dev/null
     fi
     echo "$out"
+    ls "$SLIDES_CACHE/${d}"_[0-9].jpg 2>/dev/null | sort -V     # more slides for a day with many names
 }
 
 TEST_DATE_FILE="/opt/slideshow/test_date"   # testing only, see test-friday.sh
@@ -385,8 +387,9 @@ except Exception:
     BUILT=()
     if [[ "$IS_SKIPPED" != "yes" ]]; then
         for _d in ${DATES//,/ }; do
-            _p="$(built_slide "$_d" | tail -n1)"
-            [[ -n "$_p" && -f "$_p" ]] && BUILT+=("$_p")
+            while IFS= read -r _p; do
+                [[ -n "$_p" && -f "$_p" ]] && BUILT+=("$_p")
+            done < <(built_slide "$_d")
         done
     fi
     if [[ "$IS_SKIPPED" == "yes" ]]; then
@@ -457,6 +460,7 @@ if not found:
     # Only (re)launch the viewer if what we should show has changed
     KEY="$TODAY|${TARGETS[*]}|$(stat -c %Y "${TARGETS[@]}" 2>/dev/null | tr '\n' ' ')"   # changes when a slide is rebuilt
     if [[ "$KEY" != "$LAST_SHOWN" ]]; then
+        HOLD=$PAGE_SECONDS; [[ "$DATES" == *,* ]] && HOLD=$FLIP_SECONDS
         show "$TODAY" "${TARGETS[@]}"
         LAST_SHOWN="$KEY"
     fi

@@ -7,6 +7,7 @@ The frame builds each day's slide itself from:
 - `make_slides.py`: draws the text onto the template
 - `divider.png`: the thin gold line under the day's honor
 
+Days are matched by their Hebrew date (every year); entries without one use the English date.
 Change a sponsor on the frame's web page (Tools → **Edit sponsors**), or edit
 `/opt/slideshow/slides/sponsors.json`. The screen updates within a minute.
 

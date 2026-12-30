@@ -1,0 +1,283 @@
+# Names Organized 2027 (typed from the sheet). Format:
+#   month <Hebrew month> | <message>
+#   week  <Hebrew date, or MM-DD English date> | <message>   (the week it starts, every year)
+#   day   <YYYY-MM-DD> | <text exactly as in the sheet>
+#   any   | <honor with no date yet>
+#   ad    | <advertisement>
+month Cheshvan | In memory of Moshe ben Yitzchak Aryeh
+month Teves | In honor of Mr. and Mrs. Aaron Gellman and in memory of our beloved Grandparents
+month Shvat | In honor of Fern and Arthur Sisser and Karen and Richard Sullivan, and in memory of our beloved Grandparents
+month Nissan | In memory of Eliezer Shmuel ben Aryeh Leib
+month Iyar | Dedicated by the Okin and Friedman families in honor of their children and grandchildren
+month Sivan | In Memory of Shraga ben Aharon and Chaya Rivkah bas Avraham Abba Glazer
+month Av | In memory of Aharon ben Avraham
+month Elul | In honor of Dennis and Sheila Brown, Charlie and Penny Shuman, and in memory of our beloved Grandparents
+week 02-05 | Sapphire Care Centers
+week 19 Av | In memory of Shifra Nicha bas Yitzchak Chaim
+week 09-08 | In honor of Young Israel's Mishmar
+week 29 Elul | In memory of Yitzchak ben Pinchas Hacohen
+week 12-02 | In honor of Shmuel and Laurie Rashkin for their special dedication to Ohr Temimim
+week 27 Kislev | In honor of Rabbi Shmuel and Rochel Shanowitz
+week 8 Iyar | In honor of Eliezer and Leah Lipszyc and in memory of Azriel ben Chaim Yitzchak and Shifra bas Yitzchak Chaim Shanowitz
+week Rosh Chodesh Kislev | In memory of Avigdor and Chaya Zyskind
+day 2027-01-07 | 28 Teves — Birthday of Shimon Munitz
+day 2027-01-09 | 1 Shvat — Yahrzeit of Asne bas Yaakov
+day 2027-01-10 | 1 Shvat — Yahrzeit of Asne bas Dinah
+day 2027-01-11 | (3 Shvat) — Yahrzeit of Jason Balsom
+day 2027-01-16 | 8 Shvat — Yahrzeit of Sarah Tzirel bas Alexander
+day 2027-01-16 | 8 Shvat — Yahrzeit of Yisrael ben Yehuda
+day 2027-01-16 | 9 Shvat — Birthday of Devora Schtroks
+day 2027-01-17 | (9 Shvat) — Birthday of Devora Schtroks
+day 2027-01-18 | 11 shvat — Yahrzeit of Ilya ben Shaina Freida Lvovich
+day 2027-01-19 | 11 Shvat — Yahrzeit of Samuel Balderman
+day 2027-01-19 | 13 Shvat — In honor of Rabbi and Mrs. Heshel Greenberg
+day 2027-01-19 | 13 Shvat — Birthday of Rabbi Heschel Greenberg
+day 2027-01-20 | 14 Shvat — Yahrzeit of Rivka bas Zev
+day 2027-01-21 | 16 Shvat — Birthday of Yaakov Tzvi ben Yitzchak Manis
+day 2027-01-21 | 17 Shvat — Birthday of Chaya Tsipora bas Uri
+day 2027-01-22 | 17 Shvat — Yahrzeit of Aaron ben Yosef
+day 2027-01-24 | 17 Shvat — Yahrzeit of Yoseph Chaim ben Moshe
+day 2027-01-25 | 19 Shvat — Yahrzeit of Elisheva Bassia bas Meir Zalman
+day 2027-01-25 | 21 Shvat — Yahrzeit of Alta Rivka bas Chaim
+day 2027-01-25 | 22 Shvat — Yahrzeit of Sara bas Sara
+day 2027-01-27 | 23 Shvat — Anniversary of Yisrael and Chana Gurkow
+day 2027-01-27 | 19 Shvat — Birthday of Moshe Chodorow
+day 2027-01-29 | 29 Shvat — Yahrzeit of Elisheva bas Meir Zalman
+day 2027-01-29 | 2 Adar — Birthday of Rabbi Shmuel Rashkin
+day 2027-01-30 | (22 Shvat) — Yahrzeit of Sara bas Sara
+day 2027-01-31 | 4 Adar — Yahrzeit of Chava Leeba bas Dovid
+day 2027-02-06 | 4 Adar — Yahrzeit of Chava Leeba bas Dovid
+day 2027-02-09 | 5 Adar — Yahrzeit of Ethel Kushner
+day 2027-02-10 | 6 Adar l — Yahrzeit of Chana bas Shimon
+day 2027-02-11 | 6 Adar — Yahrzeit of Avrohom ben Asher Zelig
+day 2027-02-11 | 6 Adar l — Birthday of Vlad Kats 2/15/86
+day 2027-02-12 | 6 Adar l — Yahrzeit of Yosef Ezra ben Harav Shraga Feivush HaKohen
+day 2027-02-13 | (6 Adar l) — Yahrzeit of Chana bas Shimon
+day 2027-02-13 | 7 Adar — Yahrzeit of Sarah Tzirel bas Hirshel
+day 2027-02-13 | (6 Adar l) — Birthday of Vlad Kats 2/15/86
+day 2027-02-13 | (6 Adar l) — Yahrzeit of Yosef Ezra ben Harav Shraga Feivush HaKohen
+day 2027-02-14 | In memory of Dr. Linda Brodsky
+day 2027-02-14 | 12 Adar — Birthday of Mushky Labkowski
+day 2027-02-17 | 14 Adar — Yahrzeit of Yitzchok Yehoshua ben Chonia
+day 2027-02-18 | Birthday of Aaron Daniels
+day 2027-02-19 | 15 Adar — Yahrzeit of Avrohom ben Chaim Yehoshua
+day 2027-02-19 | 16 Adar l — Yahrzeit of Chaim ben Efraim
+day 2027-02-21 | 17 Adar — Yahrzeit of Miriam bas Nissin Rubenstein
+day 2027-02-22 | Birthday of Gabriella Eckman
+day 2027-02-22 | (15 Adar) — Yahrzeit of Avrohom ben Chaim Yehoshua
+day 2027-02-23 | 22 Adar — Yahrzeit of Chava bas Tzvi Aryeh
+day 2027-02-24 | 28 Adar — Birthday of Itty Labkowski
+day 2027-02-26 | 29 Adar 1 — Birthday of Aliyah Yaffa Birkan
+day 2027-02-27 | 29 Adar — Yahrzeit of Reb Moshe ben Reb Yisroel Eliezer
+day 2027-03-01 | 3 Adar II — Yahrzeit of Aharon Tzvi ben Yitzchak
+day 2027-03-02 | 10 Adar 2 — Birthday of Yossi Gurary
+day 2027-03-06 | 13 Adar II — Yahrzeit of Moshe ben Fanny
+day 2027-03-07 | (28 Adar) — Birthday of Itty Labkowski
+day 2027-03-08 | (29 Adar 1) — Birthday of Aliyah Yaffa Birkan
+day 2027-03-08 | (29 Adar) — Yahrzeit of Reb Moshe ben Reb Yisroel Eliezer
+day 2027-03-11 | 7 Nissan — In honor of the birthdays of Rivkah, Chaya and Mushka Munitz
+day 2027-03-12 | (3 Adar II) — Yahrzeit of Aharon Tzvi ben Yitzchak
+day 2027-03-19 | 9 Nissan — Birthday of Miri Shuman
+day 2027-03-22 | 10 Nissan — Yahrzeit of Yosef ben Tzilya
+day 2027-03-24 | 12 Nissan — In honor of the Udelson family
+day 2027-03-29 | 13 Nissan — Yahrzeit of Bina bas Rus
+day 2027-03-31 | (22 Adar II) — Anniversary of Rabbi Levi & Rivky Greenberg
+day 2027-04-01 | 18 Nissan — Yahrzeit of Mordechai Shlomo Pinchas Tuvia ben YL"T Avraham Moshe Peretz
+day 2027-04-01 | 21 Nissan — Yahrzeit of Eliezer Shmuel ben Aryeh Leib
+day 2027-04-12 | 21 Nissan — Yahrzeit of Yosef Yitzchak Zaklos ben YL"T Harav Tzvi Zev
+day 2027-04-14 | 21 Nissan — Yahrzeit of Yisrael Yaakov ben Avrohom
+day 2027-04-14 | 24 Nissan — Birthday of Isaac Shuman
+day 2027-04-16 | 25 Nissan — Yahrzeit of Shraga ben Aharon Abba
+day 2027-04-16 | 25 Nissan — Yahrzeit of Shraga ben Aharon Abba
+day 2027-04-16 | 9 Nisan — Yahrzeit of Ze’ev ben R’ Shimon Chodorow
+day 2027-04-17 | 27 Nissan — Yahrzeit of Bracha Devorah Leah bas YL"T Ben Tzion HaKohen
+day 2027-04-19 | (12 Nissan) — In honor of the Udelson family
+day 2027-04-19 | 12 Nisan — Birthday of Gishe Chodorow
+day 2027-04-20 | (13 Nissan) — Yahrzeit of Bina bas Rus
+day 2027-04-20 | 13 Nisan — Birthday of Chaim Chodorow
+day 2027-04-22 | 28 Nissan — Yahrzeit of Yosef Zev ben Levi Yitzchak
+day 2027-04-25 | 30 Nissan — Yahrzeit of Miriam bas Chaninah
+day 2027-04-25 | 18 Nisan — Yahrzeit of Chaya bas Moshe Chodorow
+day 2027-04-28 | 2 Iyar — Birthday of Jeanette Kats 4/23/93
+day 2027-04-28 | 2 Iyar — Yahrzeit of Yelka bas Yehoshua
+day 2027-04-28 | (21 Nissan) — Yahrzeit of Yisrael Yaakov ben Avrohom
+day 2027-04-30 | 11 Iyar — Yahrzeit of Martin Sanders
+day 2027-05-01 | 11 Iyar — Yahrzeit of Shlomo ben David
+day 2027-05-02 | (25 Nissan) — Yahrzeit of Shraga ben Aharon Abba
+day 2027-05-02 | 12 Iyar — Yahrzeit of Rebbetzin Tziviah Miriam Gurary bas Harav Yitzchak HaKohen
+day 2027-05-04 | 13 Iyar — In honor of the birthdays of Rabbi Mendel, Aharon Leib and Baila Roza Munitz
+day 2027-05-05 | 14 Iyar — Birthday of Ariel Tauber
+day 2027-05-05 | 15 Iyar — Yahrzeit of Henry Danziger
+day 2027-05-05 | 16 Iyar — Yahrzeit of Malka Kalfa
+day 2027-05-07 | 17 Iyar — Birthday of Yaakov Yehudah Munitz
+day 2027-05-09 | Lag B'Omer — In honor of the Shanowitz Family
+day 2027-05-09 | (2 Iyar) — Yahrzeit of Yelka bas Yehoshua
+day 2027-05-11 | 26 Iyar — Yahrzeit of Chonia ben Avrohom
+day 2027-05-16 | 26 Iyar — Birthday of Sholom DovBer Munitz
+day 2027-05-18 | 27 Iyar — Yahrzeit of Dina Fiech
+day 2027-05-18 | 27 Iyar — Yahrzeit of Yehoshua Mordechai ben YL"T Ben Tzion HaKohen
+day 2027-05-19 | 1 Sivan — Yahrzeit of Yisrael Tzadok ben YL"T Yechezkel Yonah HaLevi
+day 2027-05-19 | 4 Sivan — Birthday of Mushky Gurary
+day 2027-05-20 | 5 Sivan — Birthday of Sara Munitz
+day 2027-05-21 | 5 Sivan — Birthday of Lila Yonaty
+day 2027-05-22 | (15 Iyar) — Yahrzeit of Henry Danziger
+day 2027-05-23 | (16 Iyar) — Yahrzeit of Malka Kalfa
+day 2027-05-24 | 6 Sivan — Yahrzeit of Devorah Leah Elgarten
+day 2027-05-25 | 8 Sivan — Yahrzeit of Chana Chaya bas Chaim Moshe Shuman
+day 2027-05-27 | 9 Sivan — Yahrzeit of Yocheved Miriam bas Reb Shmuel
+day 2027-06-02 | 10 Sivan — Anniversary of Mendel and Mushky Gurary
+day 2027-06-02 | 13 Sivan — Yahrzeit of Menashe ben Chaim Yitzchak HaLevi Gold
+day 2027-06-03 | 13 Sivan — Birthday of Feivel Glazer
+day 2027-06-03 | 13 Sivan — Anniversary of Jack & Arlene Goldstein
+day 2027-06-06 | (1 Sivan) — Yahrzeit of Yisrael Tzadok ben YL"T Yechezkel Yonah HaLevi
+day 2027-06-07 | 2 Sivan — Birthday of Yisroel Ze’ev (Velli) Herbst
+day 2027-06-09 | 15 Sivan — Yahrzeit of Werner Bill Weil
+day 2027-06-10 | 18 Sivan — Yahrzeit of Yosef ben Moshe
+day 2027-06-10 | 23 Sivan — Yahrzeit of Pesha bas Shmuel
+day 2027-06-11 | 1 Tamuz — Birthday of Rivkah Dina Munitz
+day 2027-06-11 | 2 Tamuz — Birthday of Yonatan Zemer Gilad Birkan
+day 2027-06-11 | 2 Tamuz — Yahrzeit of Carol Davison
+day 2027-06-13 | 2 Tamuz — Yahrzeit of Shoshana bas Moshe
+day 2027-06-14 | 6 Tamuz — Birthday of Leivik Gurary
+day 2027-06-15 | (10 Sivan) — Anniversary of Mendel and Mushky Gurary
+day 2027-06-17 | 12 Sivan — Birthday of Chaya Esther Herbst
+day 2027-06-18 | 11 Tamuz — Yahrzeit of Yoel Dovid ben Aryeh Leib
+day 2027-06-18 | 11 Tamuz — Yahrzeit of Mirta bas Chana
+day 2027-06-18 | 15 Tamuz — Birthday of Eliana Glazer
+day 2027-06-18 | 15 Tamuz — Birthday of Michael Glazer
+day 2027-06-19 | 19 Tamuz — Birthday of Roy Glazer
+day 2027-06-20 | 22 Tamuz — Yahrzeit of Shlomo Zalman ben Avrohom Yitzchok HaLevi
+day 2027-06-23 | (18 Sivan) — Yahrzeit of Yosef ben Moshe
+day 2027-06-28 | 29 Tamuz — Yahrzeit of Mordechai ben Yehuda
+day 2027-07-06 | (1 Tamuz) — Birthday of Rivkah Dina Munitz
+day 2027-07-07 | 5 Av — Yahrzeit of Aharon ben Avraham
+day 2027-07-07 | (2 Tamuz) — Yahrzeit of Carol Davison
+day 2027-07-07 | 7 Av — Yahrzeit of Moshe Yosef ben Shmuel Leib a"h Merowitz
+day 2027-07-11 | 7 Av — Yahrzeit of Boruch ben Chaim Moshe Aliotz
+day 2027-07-12 | 7 Av — Yahrzeit of Yitzchak ben Chaim Moshe Aliotz
+day 2027-07-16 | 7 Av — Yahrzeit of Meir ben Chaim Moshe Aliotz
+day 2027-07-16 | 7 Av — Yahrzeit of Yiddel ben Chaim Moshe Aliotz
+day 2027-07-20 | 11 Av — Yahrzeit of Eliyahu ben Yaacov
+day 2027-07-20 | 11 Av — Yahrzeit of E. Leonard Steinhorn
+day 2027-07-24 | 11 Av — Birthday of Moshe Tauber
+day 2027-07-27 | (22 Tamuz) — Yahrzeit of Shlomo Zalman ben Avrohom Yitzchok HaLevi
+day 2027-08-01 | 27 Tamuz — Birthday of Noach Herbst
+day 2027-08-02 | 13 Av — Yahrzeit of Rivkah Dina bas Zev Volf
+day 2027-08-03 | 14 Av — Yahrzeit of Yitzchak Dov Ber ben Dovid Brown
+day 2027-08-04 | 16 Av — Yahrzeit of Latife bas Leah
+day 2027-08-08 | 19 Av — Yahrzeit of Shifra Shanowitz
+day 2027-08-10 | 19 Av — Yahrteit of Shifra Nicha bas Yitzchak Chaim
+day 2027-08-10 | 27 Av — Birthday of Goldie Shuman
+day 2027-08-10 | 28 Av — Yahrzeit of Sprinsa Gittel bas Pittel
+day 2027-08-10 | (7 Av) — Yahrzeit of Yitzchak ben Chaim Moshe Aliotz
+day 2027-08-10 | (7 Av) — Yahrzeit of Meir ben Chaim Moshe Aliotz
+day 2027-08-10 | (7 Av) — Yahrzeit of Yiddel ben Chaim Moshe Aliotz
+day 2027-08-10 | 4 Elul — Yahrzeit of Faiga Leah bas Lev Bier Yonah
+day 2027-08-14 | 6 Elul — Birthday of Laurie Rashkin
+day 2027-08-14 | 7 Elul — Birthday of Talia Yonaty
+day 2027-08-14 | 12 Elul — Birthday of Shifra Nicha Schtroks
+day 2027-08-15 | Birthday of Murray Bibas
+day 2027-08-15 | 19 Elul — Yahrzeit of Fayga bas Yaakov Brown
+day 2027-08-16 | 20 Elul — Yahrzeit of Leah bas Michla
+day 2027-08-17 | 21 Elul — Yahrzeit of Yehoshua Dov ben Reuven
+day 2027-08-19 | 22 Elul — Yahrzeit of Sima bas Aryeh
+day 2027-08-22 | 22 Elul — Birthday of Mendel Gurary
+day 2027-08-22 | 23 Elul — Yahrzeit of Aryeh Yehuda ben Avrohom Yitzchok
+day 2027-08-27 | 24 Elul — Yahrzeit of Edith Steinhorn
+day 2027-08-30 | 27 Elul — Yahrzeit of Chana Galina bas Shimon
+day 2027-08-31 | 28 Elul — Yahrzeit of Leah bas Malka
+day 2027-09-01 | 29 Elul — Birthday of Mrs. Leah Greenberg
+day 2027-09-02 | 2 Tishrei — Birthday of Yisrolik Labkowski
+day 2027-09-06 | 4 Tishrei — Birthday of Peretz Shuman
+day 2027-09-06 | 9 Tishrei — Yahrzeit of Peretz ben Gedalia Shuman
+day 2027-09-08 | 11 Tishrei — Yahrzeit of Yitzchok Mordechai ben Avrohom
+day 2027-09-09 | 23 Tishrei — Yahrzeit of Avrohom ben Shmuel Rubenstein
+day 2027-09-14 | 27 Tishrei — Yahrzeit of Shlomo ben Yaakov
+day 2027-09-17 | (15 Elul) — In memory of Mollie Moses Smith
+day 2027-09-19 | 28 Tishrei — Anniversary of Avrohom Meir and Chaya Shuman
+day 2027-09-21 | 1 Cheshvan — Yahrzeit of Raphael ben Tzvi Kanel
+day 2027-09-21 | (19 Elul) — Yahrzeit of Fayga bas Yaakov Brown
+day 2027-09-22 | 2 Cheshvan — Yahrzeit of Esther Massry
+day 2027-09-23 | 4 Cheshvan — Yahrzeit of Chaya Rivkah bas Avraham
+day 2027-09-24 | 4 Cheshvan — Yahrzeit of Chaya Rivkah bas Avraham
+day 2027-09-24 | 4 Cheshvan — Yahrzeit of Hinda bas Yerucham Fishel
+day 2027-09-25 | 5 Cheshvan — Yahrzeit of Moshe HaLevi ben Yisroel Dovid HaLevi
+day 2027-09-26 | 5 Cheshvan — Yahrzeit of Perel bas Avrohom
+day 2027-09-29 | 6 Cheshvan — Yahrzeit of Joseph Marciano Z”L
+day 2027-09-30 | 9 Cheshvan — Yahrzeit of Hinda Dina bas Mordechai
+day 2027-10-01 | 11 Cheshvan — Yahrzeit of Azriel ben Chaim Yitzchak
+day 2027-10-03 | 11 Cheshvan — Yahrzeit of Azriel ben Chaim Yitzchak
+day 2027-10-05 | 11 Cheshvan — Yahrzeit of Azriel ben Chaim Yitzchak
+day 2027-10-05 | 4 Tishrei — Birthday of Levi Chodorow
+day 2027-10-10 | 14 Cheshvan — Birthday of Mendel Shuman
+day 2027-10-12 | 16 Cheshvan — Yahrzeit of Dovid Gershon ben Volf
+day 2027-10-24 | 16 Cheshvan — Yahrzeit of Moshe ben Yitzchak Aryeh
+day 2027-10-28 | 16 Cheshvan — Yahrzeit of Moshe ben Yosef
+day 2027-10-28 | 17 Cheshvan — Yahrzeit of Perel bas Mordechai
+day 2027-10-29 | 18 Cheshvan — Birthday of Rivky Gurary
+day 2027-10-31 | 19 Cheshvan — Yahrzeit of Yospa Sheindel bas Yisroel
+day 2027-11-01 | 19 Cheshvan — Yahrzeit of Chana bas Michoel Shatkin
+day 2027-11-01 | 19 Cheshvan — Chaya Miriam bas Etta Devorah
+day 2027-11-02 | (2 Cheshvan) — Yahrzeit of Esther Massry
+day 2027-11-02 | 2 Cheshvan — Birthday of Aron Eliezer (Ari) Herbst
+day 2027-11-04 | 22 Cheshvan — Yahrzeit of Chaim Shmuel ben Herschel Volf HaKohen
+day 2027-11-04 | (4 Cheshvan) — Yahrzeit of Chaya Rivkah bas Avraham
+day 2027-11-04 | 24 Cheshvan — Yahrzeit of Faiga bas Yaakov
+day 2027-11-05 | 29 Cheshvan — Birthday of Rochel Tauber
+day 2027-11-05 | 1 Kislev — Yahrzeit of Morris Massry
+day 2027-11-06 | 3 Kislev — Anniversary of Aharon and Shifra Gellman
+day 2027-11-09 | 3 Kislev — Yahrzeit of Rabbi Shimon ben Yissochor Eliyohu
+day 2027-11-09 | 9 Cheshvan — Birthday of Blume Chodorow
+day 2027-11-11 | 3 Kislev — Yahrzeit of Monya ben Aharon
+day 2027-11-11 | (11 Cheshvan) — Yahrzeit of Azriel ben Chaim Yitzchak
+day 2027-11-11 | 10 Kislev — Birthday of Nosson Labkowski
+day 2027-11-14 | (14 Cheshvan) — Birthday of Mendel Shuman
+day 2027-11-16 | (16 Cheshvan) — Yahrzeit of Dovid Gershon ben Volf
+day 2027-11-16 | 13 Kislev — Yahrzeit of Yaakov ben Chaya Hinda
+day 2027-11-16 | 14 Kislev — Yahrzeit of Yaakov ben Dov Ber
+day 2027-11-17 | 20 Kislev — Yahrzeit of Lola Danziger
+day 2027-11-18 | 21 Kislev — Yahrzeit of Joseph Sales, Yosef ben Zvi, father of Deborah Bokobza
+day 2027-11-19 | 25 Kislev — Birthdays of Asher and Ariella Yonaty
+day 2027-11-19 | 27 Kislev — Yahrzeit of Chayim Yitzchok ben Eliyohu Michoel
+day 2027-11-19 | 29 Kislev — Yahrzeit of Gussie bas Itzik Tevye Aliotz
+day 2027-11-22 | 30 Kislev — Yahrzeit of Mordechai Levi ben Eliyahu
+day 2027-11-22 | 2 Teves — Yahrzeit of Feiga bas Dovid
+day 2027-11-23 | 9 Teves — Yahrzeit of Aron Leib ben David HaKohen
+day 2027-11-24 | 10 Teves — Yahrzeit of Chaim Moshe ben Chana Mirtze Aliotz
+day 2027-11-29 | 14 Teves — Yahrzeit of Leah bas Chaim HaLevi Kanel
+day 2027-12-01 | 15 Teves — Birthday of Yehudis Munitz
+day 2027-12-03 | 17 Teves — Yahrzeit of Yisrael ben Asher Dov
+day 2027-12-03 | 17 Teves — Yahrzeit of Bernard Kushner
+day 2027-12-03 | 18 Teves — Yahrzeit of Hillel ben Yaakov
+day 2027-12-04 | 19 Teves — Yahrzeit of Binyomin Avrohom ben Chaim
+day 2027-12-09 | Birthday of Esther Massry
+day 2027-12-09 | (9 Kislev) — In memory of Frances F. Spokane
+day 2027-12-10 | (10 Kislev) — Birthday of Nosson Labkowski
+day 2027-12-12 | Birthday of Alaia Daniels
+day 2027-12-13 | In memory of Arlene Carrel Goldstein
+day 2027-12-13 | (13 Kislev) — Yahrzeit of Yaakov ben Chaya Hinda
+day 2027-12-14 | (14 Kislev) — Yahrzeit of Yaakov ben Dov Ber
+day 2027-12-20 | (20 Kislev) — Yahrzeit of Lola Danziger
+day 2027-12-20 | (20 Kislev) — Yahrzeit of Rachel Sabbah
+day 2027-12-21 | (21 Kislev) — Yahrzeit of Joseph Sales, Yosef ben Zvi, father of Deborah Bokobza
+day 2027-12-25 | (25 Kislev) — Birthdays of Asher and Ariella Yonaty
+day 2027-12-27 | (27 Kislev) — Yahrzeit of Chayim Yitzchok ben Eliyohu Michoel
+day 2027-12-29 | (29 Kislev) — Yahrzeit of Gussie bas Itzik Tevye Aliotz
+day 2027-12-30 | (30 Kislev) — Yahrzeit of Mordechai Levi ben Eliyahu
+day 2028-01-01 | (2 Teves) — Yahrzeit of Feiga bas Dovid
+day 2028-01-08 | (9 Teves) — Yahrzeit of Aron Leib ben David HaKohen
+day 2028-01-09 | (10 Teves) — Yahrzeit of Chaim Moshe ben Chana Mirtze Aliotz
+day 2028-01-13 | (14 Teves) — Yahrzeit of Leah bas Chaim HaLevi Kanel
+day 2028-01-13 | (14 Teves) — Yahrzeit of Yehoshua ben Chaim Kalman
+day 2028-01-14 | (15 Teves) — Birthday of Yehudis Munitz
+day 2028-01-16 | (17 Teves) — Yahrzeit of Yisrael ben Asher Dov
+day 2028-01-16 | (17 Teves) — Yahrzeit of Bernard Kushner
+day 2028-01-17 | (18 Teves) — Yahrzeit of Hillel ben Yaakov
+day 2028-01-18 | (19 Teves) — Yahrzeit of Binyomin Avrohom ben Chaim
+any | In appreciation of Dr. Ken Brooks
+any | Birthday of Michael Wise
+any | In honor of our grandchildren Peretz, Mendel, Isaac, Miri and Goldie Shuman and Lea, Nava and Aura Brown and Chezy Brown
+any | Birthday of Shira bat Bayla
+any | In honor of the Levy children
+any | Yahrzeit of Israel Sender ben Israel Sender
+ad | Steven Sanders, CPA
