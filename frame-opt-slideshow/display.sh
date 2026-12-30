@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# Reads state.json and decides what to show full-screen with feh:
+# Decides what to show full-screen. Each day's slide is built from the blank template
+# + /opt/slideshow/slides/sponsors.json (edit that, or use the web page's Sponsors
+# tab, and the screen updates within a minute). Without the slide data it falls back
+# to the pictures in images/ named for the date, as before:
 #   - If TODAY is a scheduled skip date  -> show a BLACK screen.
 #   - If TODAY is a Friday               -> flip Friday's, Saturday's and
 #                                           Sunday's photos every 3 seconds,
@@ -301,6 +304,39 @@ play_video() {
     return $rc
 }
 
+SLIDES_DIR="/opt/slideshow/slides"         # template + sponsors.json: the frame builds each day's slide
+SLIDES_CACHE="$SLIDES_DIR/cache"
+
+# Python for the slide builder: the web app's venv (has Pillow + the Hebrew calendar) if it can
+SLIDE_PY="python3"
+for _py in /opt/slideshow/venv/bin/python /usr/bin/python3; do
+    if [[ -x "$_py" ]] && "$_py" -c "import PIL" 2>/dev/null; then SLIDE_PY="$_py"; break; fi
+done
+
+# built_slide DATE -> path of that date's slide, built from template + sponsors.json.
+# Rebuilt only when the data, the template or the builder changed. Prints nothing
+# (so the old pictures are used) if the slide data isn't installed or building fails.
+built_slide() {
+    local d="$1" out="$SLIDES_CACHE/$1.jpg" src
+    [[ -f "$SLIDES_DIR/make_slides.py" && -f "$SLIDES_DIR/sponsors.json" && -f "$SLIDES_DIR/template_blank.jpg" ]] || return 0
+    if [[ -f "$out" ]]; then
+        for src in sponsors.json template_blank.jpg make_slides.py divider.png; do
+            [[ "$SLIDES_DIR/$src" -nt "$out" ]] && { rm -f "$out"; break; }
+        done
+    fi
+    if [[ ! -f "$out" ]]; then
+        mkdir -p "$SLIDES_CACHE"
+        if ! nice -n 5 "$SLIDE_PY" "$SLIDES_DIR/make_slides.py" --date "$d" --out "$out" 2>>/var/log/slideshow/display-error.log; then
+            echo "[display] couldn't build the slide for $d; using the saved picture" >&2
+            return 0
+        fi
+        echo "[display] built slide for $d" >&2
+        # keep the cache small: drop slides for dates before yesterday
+        find "$SLIDES_CACHE" -name '????-??-??.jpg' ! -newermt "$(date -d '2 days ago' +%F)" -delete 2>/dev/null
+    fi
+    echo "$out"
+}
+
 TEST_DATE_FILE="/opt/slideshow/test_date"   # testing only, see test-friday.sh
 
 # Settings saved from the web page (FLIP_SECONDS=, TRANSITION_SECONDS=; numbers only)
@@ -346,9 +382,19 @@ except Exception:
 " 2>/dev/null)
 
     TARGETS=()
+    BUILT=()
+    if [[ "$IS_SKIPPED" != "yes" ]]; then
+        for _d in ${DATES//,/ }; do
+            _p="$(built_slide "$_d" | tail -n1)"
+            [[ -n "$_p" && -f "$_p" ]] && BUILT+=("$_p")
+        done
+    fi
     if [[ "$IS_SKIPPED" == "yes" ]]; then
         # Skipped date -> black screen all day
         TARGETS=("$BLACK_IMG")
+    elif (( ${#BUILT[@]} > 0 )); then
+        # Slides built from the template + sponsors.json
+        TARGETS=("${BUILT[@]}")
     else
         # Date-driven: find the photo(s) whose filename is the date
         # (e.g. 2026-03-14.jpg for 2026-03-14), in DATES order.
@@ -409,7 +455,7 @@ if not found:
     fi
 
     # Only (re)launch the viewer if what we should show has changed
-    KEY="$TODAY|${TARGETS[*]}"
+    KEY="$TODAY|${TARGETS[*]}|$(stat -c %Y "${TARGETS[@]}" 2>/dev/null | tr '\n' ' ')"   # changes when a slide is rebuilt
     if [[ "$KEY" != "$LAST_SHOWN" ]]; then
         show "$TODAY" "${TARGETS[@]}"
         LAST_SHOWN="$KEY"

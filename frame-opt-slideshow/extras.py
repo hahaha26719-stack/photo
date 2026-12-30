@@ -17,6 +17,7 @@ import re
 import shutil
 import socket
 import subprocess
+import sys
 import time
 import urllib.request
 from datetime import date, datetime
@@ -290,6 +291,7 @@ th,td{padding:7px 8px;text-align:left;border-bottom:1px solid #0f172a} th{color:
 </style></head><body>
 <p><a href="/">&larr; Photos &amp; skips</a></p>
 <h1>Slideshow tools</h1>
+<p><a href="/tools/sponsors"><button>Edit sponsors (daily, weekly, monthly, yearly) &rarr;</button></a></p>
 {% if msg %}<div class="flash {% if cat=='error' %}err{% endif %}">{{ msg }}</div>{% endif %}
 
 <div class="card"><h2>Status</h2>
@@ -595,4 +597,223 @@ def _cache_photos(resp):
     keep them for 5 minutes instead of loading them all again on every visit."""
     if request.path.startswith("/image/") and resp.status_code == 200:
         resp.headers["Cache-Control"] = "private, max-age=300"
+    return resp
+
+
+# ── Sponsors editor (/tools/sponsors): edits slides/sponsors.json ─────────────
+SLIDES = f"{BASE}/slides"
+SPONSORS = f"{SLIDES}/sponsors.json"
+HEB_MONTHS = ["Tishrei", "Cheshvan", "Kislev", "Teves", "Shvat", "Adar", "Adar I", "Adar II",
+              "Nissan", "Iyar", "Sivan", "Tammuz", "Av", "Elul"]
+MAX_TXT = 300
+
+
+def _clean(t, n=MAX_TXT):
+    return " ".join(str(t or "").split())[:n]
+
+
+def _sp_load():
+    try:
+        with open(SPONSORS) as f:
+            d = json.load(f)
+    except (OSError, ValueError):
+        d = {}
+    for k in ("days", "weeks", "months"):
+        d.setdefault(k, {})
+    d.setdefault("year", {"title": "Sponsors of the Year", "names": []})
+    return d
+
+
+def _sp_save(d):
+    os.makedirs(SLIDES, exist_ok=True)
+    if os.path.exists(SPONSORS):
+        shutil.copy2(SPONSORS, SPONSORS + ".bak")     # one step of undo
+    tmp = SPONSORS + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(d, f, indent=1, ensure_ascii=False)
+    os.replace(tmp, SPONSORS)
+
+
+def _md(iso):
+    """'2026-12-29' -> '12-29' (sponsor days and weeks repeat every year)."""
+    return iso[5:10] if _date_ok(iso) else None
+
+
+def _sp_back(msg, cat="ok", day=""):
+    return redirect(url_for("extras.sponsors", msg=msg, cat=cat, date=day))
+
+
+SP_PAGE = """
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Sponsors</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#111;color:#eee;padding:20px;max-width:980px;margin:auto}
+h1{font-size:1.6rem;margin-bottom:6px;color:#7dd3fc} a{color:#7dd3fc}
+h2{font-size:1.1rem;margin:0 0 10px;color:#93c5fd}
+.card{background:#1e293b;border-radius:10px;padding:16px;margin:16px 0}
+label{display:block;margin:8px 0 4px;font-size:.85rem;color:#94a3b8}
+input,textarea,select{width:100%;padding:8px 10px;border-radius:6px;border:1px solid #334155;background:#0f172a;color:#eee;font-size:.95rem;font-family:inherit}
+textarea{min-height:70px}
+button{background:#3b82f6;color:#fff;border:none;padding:9px 18px;border-radius:6px;cursor:pointer;font-size:.95rem;margin-top:10px}
+.danger{background:#ef4444} .small{padding:4px 10px;font-size:.8rem;margin:0}
+.flash{padding:10px 14px;border-radius:6px;margin:12px 0;background:#166534;color:#bbf7d0}
+.flash.err{background:#7f1d1d;color:#fecaca}
+table{width:100%;border-collapse:collapse;font-size:.9rem} td,th{padding:6px;border-bottom:1px solid #0f172a;text-align:left;vertical-align:top}
+.muted{color:#94a3b8;font-size:.85rem} img.prev{width:100%;border-radius:8px;margin-top:10px}
+</style></head><body>
+<p><a href="/tools">&larr; Tools</a></p>
+<h1>Sponsors</h1>
+<p class="muted">The frame builds each day's slide from these. Changes show on the screen within a minute.
+{% if not ready %}<br>⚠ The slide builder isn't installed on the frame yet, so the screen still shows the old pictures.{% endif %}</p>
+{% if msg %}<div class="flash {% if cat=='error' %}err{% endif %}">{{ msg }}</div>{% endif %}
+
+<div class="card"><h2>A day</h2>
+ <form method="get" action="/tools/sponsors"><label>Date</label>
+  <div style="display:flex;gap:8px"><input type="date" name="date" value="{{ day }}" required><button class="small" style="margin:0">Open</button></div></form>
+ {% if day %}
+ <form method="post" action="/tools/sponsors/day">
+  <input type="hidden" name="date" value="{{ day }}">
+  <label>Honors for {{ day_label }} (one per line, e.g. "Yahrzeit of …", "Birthday of …"). Empty = "in honor of Ohr Temimim students". Repeats every year on this date.</label>
+  <textarea name="honors">{{ day_honors }}</textarea>
+  <button>Save day</button>
+ </form>
+ <img class="prev" src="/tools/sponsors/preview?date={{ day }}&v={{ stamp }}" alt="preview of {{ day }}">
+ <p class="muted">Preview of {{ day_label }} (takes a few seconds).</p>
+ {% endif %}
+</div>
+
+<div class="card"><h2>Sponsors of the Year</h2>
+ <form method="post" action="/tools/sponsors/year">
+  <label>Heading</label><input name="title" value="{{ year.title }}" maxlength="60">
+  <label>Names (one per line)</label><textarea name="names">{{ year.names|join('\\n') }}</textarea>
+  <button>Save</button></form>
+</div>
+
+<div class="card"><h2>Sponsors of the Month (Hebrew months, every year)</h2>
+ <p class="muted">"Adar" also covers Adar I and Adar II in a leap year, unless they have their own.</p>
+ <table>{% for m in heb_months %}<tr><td style="width:110px">{{ m }}</td><td>
+  <form method="post" action="/tools/sponsors/month" style="display:flex;gap:8px">
+   <input type="hidden" name="name" value="{{ m }}">
+   <input name="message" value="{{ months.get(m, {}).get('message', '') }}" placeholder="(no sponsor)" maxlength="300">
+   <button class="small">Save</button></form></td></tr>{% endfor %}</table>
+</div>
+
+<div class="card"><h2>Sponsors of the Week</h2>
+ <p class="muted">A week starts on the date given and runs 7 days. Repeats every year.</p>
+ {% if weeks %}<table><tr><th>Starts</th><th>Message</th><th></th></tr>
+ {% for k, v in weeks %}<tr><td>{{ k }}</td><td>{{ v.message }}</td><td>
+  <form method="post" action="/tools/sponsors/week/delete"><input type="hidden" name="key" value="{{ k }}"><button class="small danger">Remove</button></form></td></tr>{% endfor %}</table>{% endif %}
+ <form method="post" action="/tools/sponsors/week">
+  <label>Week starts on</label><input type="date" name="start" required>
+  <label>Message</label><input name="message" required maxlength="300">
+  <button>Add / update week</button></form>
+</div>
+<p class="muted">The previous version is kept as sponsors.json.bak on the frame.</p>
+</body></html>
+"""
+
+
+@bp.route("/tools/sponsors")
+def sponsors():
+    d = _sp_load()
+    day = request.args.get("date", "") if _date_ok(request.args.get("date", "")) else ""
+    honors, label = "", ""
+    if day:
+        honors = "\n".join(d["days"].get(_md(day), {}).get("honors", []))
+        dd = datetime.strptime(day, "%Y-%m-%d")
+        label = f"{dd.strftime('%B')} {dd.day}"
+    try:
+        stamp = int(os.path.getmtime(SPONSORS))
+    except OSError:
+        stamp = 0
+    weeks = sorted(d["weeks"].items())
+    ready = os.path.exists(f"{SLIDES}/make_slides.py") and os.path.exists(f"{SLIDES}/template_blank.jpg")
+    return render_template_string(SP_PAGE, msg=request.args.get("msg", ""), cat=request.args.get("cat", "ok"),
+                                  day=day, day_label=label, day_honors=honors, year=d["year"],
+                                  months=d["months"], heb_months=HEB_MONTHS, weeks=weeks, stamp=stamp, ready=ready)
+
+
+@bp.route("/tools/sponsors/day", methods=["POST"])
+def sponsors_day():
+    day = request.form.get("date", "")
+    k = _md(day)
+    if not k:
+        return _sp_back("Pick a date.", "error")
+    lines = [_clean(l) for l in request.form.get("honors", "").splitlines()]
+    lines = [l for l in lines if l][:6]
+    d = _sp_load()
+    if lines:
+        d["days"][k] = {"donor": "", "honors": lines}
+    else:
+        d["days"].pop(k, None)
+    _sp_save(d)
+    return _sp_back("Saved.", day=day)
+
+
+@bp.route("/tools/sponsors/year", methods=["POST"])
+def sponsors_year():
+    names = [_clean(l, 100) for l in request.form.get("names", "").splitlines()]
+    d = _sp_load()
+    d["year"] = {"title": _clean(request.form.get("title", ""), 60) or "Sponsors of the Year",
+                 "names": [n for n in names if n][:6]}
+    _sp_save(d)
+    return _sp_back("Saved the Sponsors of the Year.")
+
+
+@bp.route("/tools/sponsors/month", methods=["POST"])
+def sponsors_month():
+    name = request.form.get("name", "")
+    if name not in HEB_MONTHS:
+        return _sp_back("Unknown month.", "error")
+    msg = _clean(request.form.get("message", ""))
+    d = _sp_load()
+    if msg:
+        d["months"][name] = {"donor": d["months"].get(name, {}).get("donor", ""), "message": msg}
+    else:
+        d["months"].pop(name, None)
+    _sp_save(d)
+    return _sp_back(f"Saved {name}.")
+
+
+@bp.route("/tools/sponsors/week", methods=["POST"])
+def sponsors_week():
+    k = _md(request.form.get("start", ""))
+    msg = _clean(request.form.get("message", ""))
+    if not k or not msg:
+        return _sp_back("Give the start date and a message.", "error")
+    d = _sp_load()
+    d["weeks"][k] = {"donor": "", "message": msg}
+    _sp_save(d)
+    return _sp_back(f"Saved the week starting {k}.")
+
+
+@bp.route("/tools/sponsors/week/delete", methods=["POST"])
+def sponsors_week_delete():
+    k = request.form.get("key", "")
+    d = _sp_load()
+    if re.match(r"^\d{2}-\d{2}$", k) and k in d["weeks"]:
+        del d["weeks"][k]
+        _sp_save(d)
+        return _sp_back(f"Removed the week starting {k}.")
+    return _sp_back("Not found.", "error")
+
+
+@bp.route("/tools/sponsors/preview")
+def sponsors_preview():
+    from flask import send_file
+    day = request.args.get("date", "")
+    if not _date_ok(day) or not os.path.exists(f"{SLIDES}/make_slides.py"):
+        return "", 404
+    out = f"{JOBS}/preview.jpg"
+    os.makedirs(JOBS, exist_ok=True)
+    try:
+        r = subprocess.run([sys.executable, f"{SLIDES}/make_slides.py", "--date", day, "--out", out],
+                           capture_output=True, timeout=90)
+    except subprocess.TimeoutExpired:
+        return "preview took too long", 504
+    if r.returncode != 0 or not os.path.exists(out):
+        return "couldn't build the preview: " + r.stderr.decode("utf-8", "replace")[-300:], 500
+    resp = send_file(out, mimetype="image/jpeg")
+    resp.headers["Cache-Control"] = "no-store"
     return resp

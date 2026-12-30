@@ -14,6 +14,7 @@ Usage:
     python3 make_slides.py --import "Parness Hayom names 2026.ods"   # spreadsheet -> sponsors.json
     python3 make_slides.py --from 2026-09-01 --to 2027-06-30         # sponsors.json -> out/*.jpg
     python3 make_slides.py --sample                                  # one of each kind -> out/sample_*.jpg
+    python3 make_slides.py --date 2026-12-29 --out /tmp/x.jpg        # just one date (used by the frame)
 
 Needs: Pillow, pyluach (Hebrew months); pandas + odfpy only for --import.
 """
@@ -162,7 +163,8 @@ def combined_slide(d, day, week, month, year=None):
     bottom = 856                                # middle section ends above the gold ornament (~y860)
 
     block(dr, "Parness Hayom", 296, 384, 92, max_lines=1)
-    block(dr, f"{fmt(d)}  ·  {heb_date(d)}", 386, 452, 54, min_size=36, max_lines=1)
+    hd = heb_date(d)
+    block(dr, f"{fmt(d)}  ·  {hd}" if hd else fmt(d), 386, 452, 54, min_size=36, max_lines=1)
     if cols:
         block(dr, honor_line(honors), 456, 566, 68, min_size=36, max_lines=2)
         line_y = 582
@@ -197,17 +199,30 @@ HEB_FIX = {"Adar 1": "Adar I", "Adar 2": "Adar II", "Nisan": "Nissan", "Tevet": 
            "Shevat": "Shvat", "Tamuz": "Tammuz"}
 
 
+def _heb(d):
+    try:
+        from pyluach import dates
+    except ImportError:          # no Hebrew calendar installed: slides still work, without it
+        return None
+    return dates.GregorianDate(d.year, d.month, d.day).to_heb()
+
+
 def heb_month(d):
-    from pyluach import dates
-    h = dates.GregorianDate(d.year, d.month, d.day).to_heb()
-    return HEB_FIX.get(h.month_name(), h.month_name()), h.year
+    h = _heb(d)
+    return (HEB_FIX.get(h.month_name(), h.month_name()), h.year) if h else (None, None)
 
 
 def heb_date(d):
-    """'23 Kislev 5787'"""
-    from pyluach import dates
-    h = dates.GregorianDate(d.year, d.month, d.day).to_heb()
-    return f"{h.day} {HEB_FIX.get(h.month_name(), h.month_name())} {h.year}"
+    """'23 Kislev 5787' ('' if the Hebrew calendar isn't installed)"""
+    h = _heb(d)
+    return f"{h.day} {HEB_FIX.get(h.month_name(), h.month_name())} {h.year}" if h else ""
+
+
+def month_entry(months, name):
+    """Sponsor for a Hebrew month; in a leap year "Adar" also covers Adar I and Adar II."""
+    if not name:
+        return None
+    return months.get(name) or (months.get("Adar") if name.startswith("Adar") else None)
 
 
 # ── data ─────────────────────────────────────────────────────────────────────
@@ -230,25 +245,38 @@ def week_for(day, weeks):
     return None, None
 
 
+def slide_for(d, data):
+    """The combined slide for date d, from the sponsor data."""
+    days, weeks, months = data.get("days", {}), data.get("weeks", {}), data.get("months", {})
+    e = days.get(d.strftime("%m-%d"), {})
+    s, w = week_for(d, weeks)
+    name, hy = heb_month(d)
+    m = month_entry(months, name)
+    week = (s, w.get("donor", ""), w.get("message", "")) if w else None
+    month = (name, hy, m.get("donor", ""), m.get("message", "")) if m else None
+    return combined_slide(d, (e.get("donor", ""), e.get("honors", [])), week, month, data.get("year")), week, month
+
+
 def build(frm, to):
     """One slide per date (YYYY-MM-DD.jpg) with that day's, week's and month's sponsors."""
     data = load()
     os.makedirs(OUT, exist_ok=True)
-    days, weeks, months = data.get("days", {}), data.get("weeks", {}), data.get("months", {})
     n = with_week = with_month = 0
     d = frm
     while d <= to:
-        e = days.get(d.strftime("%m-%d"), {})
-        s, w = week_for(d, weeks)
-        name, hy = heb_month(d)
-        m = months.get(name)
-        week = (s, w.get("donor", ""), w.get("message", "")) if w else None
-        month = (name, hy, m.get("donor", ""), m.get("message", "")) if m else None
-        combined_slide(d, (e.get("donor", ""), e.get("honors", [])), week, month, data.get("year")).save(
-            f"{OUT}/{d.isoformat()}.jpg", quality=90)
+        im, week, month = slide_for(d, data)
+        im.save(f"{OUT}/{d.isoformat()}.jpg", quality=90)
         n += 1; with_week += bool(week); with_month += bool(month)
         d += dt.timedelta(days=1)
     print(f"made {n} slides in {OUT} ({with_week} include a week sponsor, {with_month} a month sponsor)")
+
+
+def one(day, out):
+    """Render one date to out (written atomically, so the frame never shows half a file)."""
+    im, _, _ = slide_for(day, load())
+    tmp = out + ".part.jpg"
+    im.save(tmp, quality=92)
+    os.replace(tmp, out)
 
 
 def sample():
@@ -353,12 +381,20 @@ if __name__ == "__main__":
     ap.add_argument("--from", dest="frm")
     ap.add_argument("--to")
     ap.add_argument("--sample", action="store_true")
+    ap.add_argument("--date", help="render just this date (YYYY-MM-DD) ...")
+    ap.add_argument("--out", help="... to this file")
+    ap.add_argument("--data", help="sponsor data file (default: sponsors.json next to this script)")
     a = ap.parse_args()
+    if a.data:
+        DATA = a.data
+    if a.date and a.out:
+        one(dt.date.fromisoformat(a.date), a.out)
+        sys.exit(0)
     if a.ods:
         do_import(a.ods)
     if a.sample:
         sample()
     if a.frm and a.to:
         build(dt.date.fromisoformat(a.frm), dt.date.fromisoformat(a.to))
-    if not (a.ods or a.sample or (a.frm and a.to)):
+    if not (a.ods or a.sample or (a.frm and a.to) or (a.date and a.out)):
         ap.print_help()
